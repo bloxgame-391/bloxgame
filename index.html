@@ -177,25 +177,36 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 /* ===== MIGLIORAMENTI MOBILE ===== */
 @media (max-width: 600px) {
-  section{padding:18px 14px}
-  .code-card{flex-direction:column;align-items:flex-start;gap:10px;padding:16px}
-  .code-card .copy-btn{width:100%;padding:13px;font-size:16px;border-radius:12px;text-align:center}
-  .code-tag{font-size:18px;margin-bottom:6px}
-  .code-title{font-size:17px}
-  .code-desc{font-size:13px;line-height:1.45}
-  .quiz-q{font-size:21px;line-height:1.4}
-  .qopt{padding:16px 18px;font-size:16px;border-radius:14px}
-  .quiz-head{flex-direction:column;gap:8px;align-items:flex-start}
+  section{padding:16px 12px}
+  main{padding:0 10px 40px}
+
+  /* Card codici */
+  .code-card{flex-direction:column;align-items:stretch;gap:12px;padding:18px 16px;border-radius:16px;margin-bottom:14px}
+  .code-tag{font-size:19px;font-weight:800;margin-bottom:2px}
+  .code-title{font-size:18px;line-height:1.3}
+  .code-world{font-size:13px;padding:4px 12px;margin:4px 0 8px}
+  .code-desc{font-size:14px;line-height:1.55}
+  .code-use{font-size:14px;margin-top:8px;line-height:1.5}
+  .code-uses{font-size:13px;margin-top:5px}
+  .copy-btn{width:100%;padding:15px;font-size:17px;border-radius:13px;text-align:center;margin-top:4px;border-bottom-width:4px}
+
+  /* Quiz */
+  .quiz-q{font-size:21px;line-height:1.45}
+  .qopt{padding:17px 18px;font-size:17px;border-radius:14px}
+  .quiz-head{flex-direction:column;gap:6px;align-items:flex-start}
+
+  /* Generale */
   h2{font-size:22px}
   h3{font-size:18px}
-  .box{padding:14px}
+  .box{padding:14px 16px}
   .tl li{margin-bottom:20px}
-  .tl b{font-size:16px}
-  main{padding:0 12px 40px}
+  .tl b{font-size:15px}
   .feat{grid-template-columns:1fr}
   .feat div{padding:14px}
   .feat b{font-size:16px}
   .feat span{font-size:15px}
+  .redeem-box{padding:16px}
+  .promo-subtitle{font-size:14px}
 }
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"BloxGame","description":"Video, avventure, curiosità e quiz sul mondo di Roblox.","inLanguage":"it-IT"}</script>
@@ -324,18 +335,13 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 <b style="font-size:13px;display:block;margin-bottom:6px;color:var(--muted)">Mondo / Categoria</b>
 <select id="filterWorld" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px;font-weight:600">
 <option value="">Tutti i mondi</option>
-<option value="Roblox Hub">Roblox Hub (Globali)</option>
+<option value="Blox Fruits">Blox Fruits</option>
+<option value="Shindo Life">Shindo Life</option>
+<option value="Bee Swarm Simulator">Bee Swarm Simulator</option>
 <option value="Island of Move">Island of Move</option>
 <option value="Mansion of Wonder">Mansion of Wonder</option>
-<option value="Blox Fruits">Blox Fruits</option>
-<option value="Bee Swarm Simulator">Bee Swarm Simulator</option>
-<option value="Shindo Life">Shindo Life</option>
-<option value="Dress To Impress">Dress To Impress</option>
-<option value="Blade Ball">Blade Ball</option>
-<option value="Pet Simulator 99">Pet Simulator 99</option>
-<option value="Toilet Tower Defense">Toilet Tower Defense</option>
-<option value="All Star Tower Defense">All Star Tower Defense</option>
-<option value="Arsenal">Arsenal</option>
+<option value="Murder Mystery 2">Murder Mystery 2</option>
+<option value="Anime Defenders">Anime Defenders</option>
 </select>
 </div>
 <div style="margin-bottom:20px">
@@ -1161,159 +1167,100 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 <script>
 (function(){
   var ALL_CODES = [
-    {code:"DIY",title:"Kinetic Staff",world:"Island of Move",category:"accessory",
-     desc:"Un accessorio a forma di bastone dal look dinamico, pensato per completare avatar sportivi e avventurosi.",
-     use:"A cosa serve: sblocca gratuitamente il bastone estetico (accessorio schiena) per personalizzare il tuo avatar in tutti i giochi Roblox.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account (oggetto permanente)"},
-    {code:"SETTINGTHESTAGE",title:"Build It Backpack",world:"Island of Move",category:"accessory",
-     desc:"Uno zaino ispirato al mondo della costruzione: un accessorio pratico per dare al tuo avatar uno stile da creativo.",
-     use:"A cosa serve: aggiunge uno zaino gratuito al tuo inventario per decorare la schiena del tuo personaggio.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account (oggetto permanente)"},
-    {code:"GETMOVING",title:"Speedy Shades",world:"Island of Move",category:"accessory",
-     desc:"Un paio di occhiali da sole dal carattere sportivo, perfetti per un look casual e pieno di energia.",
-     use:"A cosa serve: regala un paio di occhiali da sole estetici da indossare sul viso del tuo avatar.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account (oggetto permanente)"},
-    {code:"STRIKEAPOSE",title:"Hustle Hat",world:"Island of Move",category:"accessory",
-     desc:"Un cappello dal gusto streetwear che aggiunge un tocco urbano e deciso all’abbigliamento del tuo avatar.",
-     use:"A cosa serve: sblocca un cappellino gratuito da equipaggiare sulla testa del tuo personaggio.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account (oggetto permanente)"},
-    {code:"VICTORYLAP",title:"Cardio Cans",world:"Island of Move",category:"accessory",
-     desc:"Un originale accessorio per la testa decorato con due lattine, ideale per un outfit divertente e fuori dal comune.",
-     use:"A cosa serve: aggiunge delle cuffie con lattine gratuite per personalizzare la testa del tuo avatar.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account (oggetto permanente)"},
-    {code:"WORLDALIVE",title:"Crystalline Companion",world:"Island of Move",category:"accessory",
-     desc:"Un piccolo compagno dall’aspetto cristallino da portare sulla spalla: un dettaglio brillante per il tuo avatar.",
-     use:"A cosa serve: sblocca una mascotte di cristallo gratuita da posizionare sulla spalla del tuo personaggio.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account (oggetto permanente)"},
-    {code:"BOARDWALK",title:"Ring of Flames",world:"Mansion of Wonder",category:"accessory",
-     desc:"Un vistoso effetto ad anello avvolto dalle fiamme, perfetto per rendere più scenico e grintoso il tuo personaggio.",
-     use:"A cosa serve: sblocca un'aura di fiamme gratuita da indossare intorno alla vita del tuo avatar.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account (oggetto permanente)"},
-    {code:"FXARTIST",title:"Artist Backpack",world:"Mansion of Wonder",category:"accessory",
-     desc:"Uno zaino ispirato all’arte e alla creatività, pensato per dare al tuo avatar un tocco da artista.",
-     use:"A cosa serve: aggiunge gratuitamente uno zaino a tema pittura nell'inventario del tuo avatar.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account (oggetto permanente)"},
-    {code:"GLIMMER",title:"Head Slime",world:"Mansion of Wonder",category:"accessory",
-     desc:"Un buffo accessorio effetto slime da indossare sulla testa, con un aspetto morbido e colorato che si fa notare.",
-     use:"A cosa serve: regala un cappello a forma di slime verde da equipaggiare sulla testa.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account (oggetto permanente)"},
-    {code:"PARTICLEWIZARD",title:"Tome of the Magus",world:"Mansion of Wonder",category:"accessory",
-     desc:"Un tomo dall’aspetto magico, come un antico libro di incantesimi, per completare un outfit fantasy.",
-     use:"A cosa serve: sblocca un libro magico fluttuante da portare sulla spalla del tuo personaggio.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account (oggetto permanente)"},
-    {code:"THINGSGOBOOM",title:"Ghastly Aura",world:"Mansion of Wonder",category:"accessory",
-     desc:"Un effetto alone spettrale e misterioso da applicare alla cintura per un look unico.",
-     use:"A cosa serve: aggiunge un'aura spettrale gratuita intorno alla vita del tuo avatar.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account (oggetto permanente)"},
-    {code:"SUB2GAMERROBOT_EXP1",title:"2x EXP per 30 Minuti",world:"Blox Fruits",category:"boost",
-     desc:"Raddoppia l'esperienza guadagnata per 30 minuti di gioco: ideale per salire di livello velocemente.",
-     use:"A cosa serve: ti fa guadagnare il doppio dei punti esperienza per 30 minuti, aiutandoti a livellare molto più in fretta.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account (monouso)"},
-    {code:"SUB2GAMERROBOT_RESET1",title:"Reset Statistiche Gratuito",world:"Blox Fruits",category:"boost",
-     desc:"Permette di azzerare e ridistribuire da zero tutti i punti statistica del tuo personaggio.",
-     use:"A cosa serve: azzera i punti abilità (Mischia, Difesa, Spada, Pistola, Frutto) così puoi riassegnarli come preferisci senza spendere Frammenti.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account (riutilizzabile ai futuri aggiornamenti)"},
-    {code:"KITT_RESET",title:"Reset Statistiche",world:"Blox Fruits",category:"boost",
-     desc:"Un altro codice ufficiale per resettare gratuitamente le statistiche di combattimento.",
-     use:"A cosa serve: ti consente di ricalcolare gratuitamente tutte le statistiche del personaggio per cambiare stile di combattimento.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account (monouso)"},
-    {code:"SUB2NOOBMASTER123",title:"2x EXP per 20 Minuti",world:"Blox Fruits",category:"boost",
-     desc:"Attiva il moltiplicatore di esperienza x2 per 20 minuti mentre affronti missioni e boss.",
-     use:"A cosa serve: raddoppia l'EXP ricevuta dalle missioni e dai nemici per 20 minuti.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account (monouso)"},
-    {code:"38217",title:"5 Ticket Gratuiti",world:"Bee Swarm Simulator",category:"currency",
-     desc:"Codice storico del gioco che regala subito 5 Ticket da spendere nel negozio del gioco.",
-     use:"A cosa serve: aggiunge 5 Ticket utili per comprare api speciali (come Tabby Bee o Photon Bee) e oggetti rari nel Ticket Tent.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account"},
-    {code:"Bopmaster",title:"5 Ticket Gratuiti",world:"Bee Swarm Simulator",category:"currency",
-     desc:"Aggiunge 5 Ticket al tuo inventario per acquistare oggetti speciali e uova.",
-     use:"A cosa serve: ti regala 5 Ticket extra per sbloccare ricompense e potenziamenti nel negozio.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account"},
-    {code:"Cog",title:"5 Ticket Gratuiti",world:"Bee Swarm Simulator",category:"currency",
-     desc:"Un altro codice classico sempre attivo per ottenere 5 Ticket extra per il tuo alveare.",
-     use:"A cosa serve: fornisce 5 Ticket da accumulare per acquistare uova d'oro, Royal Jelly o api evento.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account"},
-    {code:"Connoisseur",title:"5 Ticket Gratuiti",world:"Bee Swarm Simulator",category:"currency",
-     desc:"Riscatta questo codice nel menu ingranaggi del gioco per ricevere 5 Ticket.",
-     use:"A cosa serve: aumenta la tua scorta di Ticket per accelerare i progressi del tuo alveare.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account"},
-    {code:"RELLgems!",title:"10.000 RELL Coins",world:"Shindo Life",category:"currency",
-     desc:"Fornisce una buona scorta di RELL Coins da usare nello shop per sbloccare abilità e skin.",
-     use:"A cosa serve: ti dà 10.000 RELL Coins per acquistare Bloodline, elementi e personalizzazioni nel negozio del gioco.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account"},
-    {code:"BigManTings!",title:"Spins & RELL Coins",world:"Shindo Life",category:"currency",
-     desc:"Codice ufficiale degli sviluppatori per ottenere giri (Spins) extra e monete.",
-     use:"A cosa serve: ti permette di girare la ruota per ottenere nuove Bloodline rare e ricevere RELL Coins aggiuntive.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account"},
-    {code:"LANA",title:"Completo Bianco & Scaldamuscoli",world:"Dress To Impress",category:"accessory",
-     desc:"Sblocca un outfit composto da top, pantaloncini e scaldamuscoli bianchi firmati Lana.",
-     use:"A cosa serve: aggiunge permanentemente un completo bianco esclusivo nel tuo camerino per le sfilate a tema.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account (oggetto permanente)"},
-    {code:"LEAHASHE",title:"Felpa & Pantaloni Sportivi",world:"Dress To Impress",category:"accessory",
-     desc:"Aggiunge al tuo guardaroba una tuta sportiva completa ispirata alla creator Leah Ashe.",
-     use:"A cosa serve: sblocca una tuta sportiva casual da indossare durante le sfide di moda.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account (oggetto permanente)"},
-    {code:"GIVEAFISH",title:"Free Sword Skin",world:"Blade Ball",category:"accessory",
-     desc:"Un codice speciale per sbloccare una skin esclusiva per la spada in Blade Ball.",
-     use:"A cosa serve: aggiunge una skin gratuita per la spada nel tuo inventario di gioco.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account"},
-    {code:"WEEK4",title:"Free Spin & Rewards",world:"Blade Ball",category:"currency",
-     desc:"Giri gratuiti e ricompense per avanzare più velocemente nelle modalità di Blade Ball.",
-     use:"A cosa serve: sblocca giri e oggetti utili per personalizzare il tuo equipaggiamento.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account"},
-    {code:"pet99",title:"Free Gifts & Boosts",world:"Pet Simulator 99",category:"boost",
-     desc:"Pezzi di potenziamento e oggetti utili per iniziare al meglio in Pet Simulator 99.",
-     use:"A cosa serve: ti regala boost di velocità e oggetti per potenziare i tuoi animali domestici.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account"},
-    {code:"speakerup",title:"Free Speaker Unit",world:"Toilet Tower Defense",category:"accessory",
-     desc:"Un'unità speciale a tema altoparlante per difendere la tua base da ondate di nemici.",
-     use:"A cosa serve: sblocca un'unità esclusiva per la tua squadra nel gioco di torre difesa.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account"},
-    {code:"newupdate",title:"Gems & Rewards",world:"All Star Tower Defense",category:"currency",
-     desc:"Gemme gratuite da spendere per evocare i tuoi personaggi anime preferiti.",
-     use:"A cosa serve: ti fornisce gemme utili per evocare unità potenti e superare i livelli più difficili.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account"},
-    {code:"bloxy",title:"Free Announcer Voice / Skin",world:"Arsenal",category:"accessory",
-     desc:"Codice classico per sbloccare skin e contenuti cosmetici nel celebre sparatutto Arsenal.",
-     use:"A cosa serve: personalizza il tuo equipaggiamento e il tuo personaggio con oggetti esclusivi.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account"},
-    {code:"IBELLASLAY",title:"Acconciatura Codini",world:"Dress To Impress",category:"accessory",
-     desc:"Sblocca un'acconciatura esclusiva con codini lunghi da usare durante le sfilate.",
-     use:"A cosa serve: rende disponibile una nuova pettinatura speciale per personalizzare il look della tua modella.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account (oggetto permanente)"},
-    {code:"ADMINGIVEAWAY",title:"Free Rewards",world:"Pet Simulator 99",category:"boost",
-     desc:"Codice per ottenere oggetti gratuiti e pozioni nel gioco.",
-     use:"A cosa serve: sblocca pozioni e oggetti utili per il farming.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account"},
-    {code:"XBOX",title:"Free Bird Says Aerobics Hat",world:"Roblox Hub",category:"accessory",
-     desc:"Classico codice promozionale globale per un cappello esclusivo.",
-     use:"A cosa serve: sblocca un cappello sportivo per l'avatar.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account"},
-    {code:"TWEETROBLOX",title:"The Bird Says The Bird",world:"Roblox Hub",category:"accessory",
-     desc:"Accessorio Twitter da spalla per il tuo avatar.",
-     use:"A cosa serve: aggiunge un uccellino azzurro sulla spalla del personaggio.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account"},
-    {code:"SPIDERCOLA",title:"Spider Cola Shoulder Pet",world:"Roblox Hub",category:"accessory",
-     desc:"Un ragno lattina da mettere sulla spalla.",
-     use:"A cosa serve: sblocca l'accessorio spalla Spider Cola.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account"},
-    {code:"PEACE",title:"Peace Hat",world:"Island of Move",category:"accessory",
-     desc:"Cappello speciale di Island of Move.",
-     use:"A cosa serve: sblocca un cappello a tema.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account"},
-    {code:"CHAMPIONS",title:"Speedy Shades",world:"Island of Move",category:"accessory",
-     desc:"Occhiali sportivi aggiuntivi.",
-     use:"A cosa serve: accessorio per il viso del personaggio.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account"},
-    {code:"ADMIN_RESET",title:"Stat Reset",world:"Blox Fruits",category:"boost",
-     desc:"Reset aggiuntivo delle statistiche per Blox Fruits.",
-     use:"A cosa serve: azzera e ridistribuisce i punti.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account"},
-    {code:"NOOB_EXP",title:"2x EXP Boost",world:"Blox Fruits",category:"boost",
-     desc:"Boost di esperienza extra.",
-     use:"A cosa serve: raddoppia l'esperienza per 20 minuti.",
-     uses:"Quante volte si può utilizzare: 1 sola volta per account"}
-  ];
+  {code:"SUB2GAMERROBOT_EXP1",title:"2x EXP 30 min",world:"🎮 Blox Fruits",desc:"Il boost più lungo disponibile: 2x EXP per 30 minuti.",uses:"1 sola volta per account",type:"world"},
+  {code:"EASTEREXP",title:"2x EXP 20 min",world:"🎮 Blox Fruits",desc:"2x EXP per 20 minuti.",uses:"1 sola volta per account",type:"world"},
+  {code:"SUB2CAPTAINMAUI",title:"2x EXP 20 min",world:"🎮 Blox Fruits",desc:"2x EXP per 20 minuti.",uses:"1 sola volta per account",type:"world"},
+  {code:"Enyu_is_Pro",title:"2x EXP 20 min",world:"🎮 Blox Fruits",desc:"2x EXP per 20 minuti.",uses:"1 sola volta per account",type:"world"},
+  {code:"Starcodeheo",title:"2x EXP 20 min",world:"🎮 Blox Fruits",desc:"2x EXP per 20 minuti.",uses:"1 sola volta per account",type:"world"},
+  {code:"Sub2Fer999",title:"2x EXP 20 min",world:"🎮 Blox Fruits",desc:"2x EXP per 20 minuti.",uses:"1 sola volta per account",type:"world"},
+  {code:"Magicbus",title:"2x EXP 20 min",world:"🎮 Blox Fruits",desc:"2x EXP per 20 minuti.",uses:"1 sola volta per account",type:"world"},
+  {code:"JCWK",title:"2x EXP 20 min",world:"🎮 Blox Fruits",desc:"2x EXP per 20 minuti.",uses:"1 sola volta per account",type:"world"},
+  {code:"kittgaming",title:"2x EXP 20 min",world:"🎮 Blox Fruits",desc:"2x EXP per 20 minuti.",uses:"1 sola volta per account",type:"world"},
+  {code:"Bluxxy",title:"2x EXP 20 min",world:"🎮 Blox Fruits",desc:"2x EXP per 20 minuti.",uses:"1 sola volta per account",type:"world"},
+  {code:"Axiore",title:"2x EXP 20 min",world:"🎮 Blox Fruits",desc:"2x EXP per 20 minuti.",uses:"1 sola volta per account",type:"world"},
+  {code:"Sub2Daigrock",title:"2x EXP 20 min",world:"🎮 Blox Fruits",desc:"2x EXP per 20 minuti.",uses:"1 sola volta per account",type:"world"},
+  {code:"Sub2NoobMaster123",title:"2x EXP 20 min",world:"🎮 Blox Fruits",desc:"2x EXP per 20 minuti.",uses:"1 sola volta per account",type:"world"},
+  {code:"StrawHatMaine",title:"2x EXP 20 min",world:"🎮 Blox Fruits",desc:"2x EXP per 20 minuti.",uses:"1 sola volta per account",type:"world"},
+  {code:"TantaiGaming",title:"2x EXP 20 min",world:"🎮 Blox Fruits",desc:"2x EXP per 20 minuti.",uses:"1 sola volta per account",type:"world"},
+  {code:"TheGreatAce",title:"2x EXP 20 min",world:"🎮 Blox Fruits",desc:"2x EXP per 20 minuti.",uses:"1 sola volta per account",type:"world"},
+  {code:"Sub2OfficialNoobie",title:"2x EXP 20 min",world:"🎮 Blox Fruits",desc:"2x EXP per 20 minuti.",uses:"1 sola volta per account",type:"world"},
+  {code:"KITT_RESET",title:"Reset statistiche",world:"🎮 Blox Fruits",desc:"Resetta gratuitamente le statistiche del tuo personaggio.",uses:"1 sola volta per account",type:"world"},
+  {code:"SUB2GAMERROBOT_RESET1",title:"Reset statistiche",world:"🎮 Blox Fruits",desc:"Resetta gratuitamente le statistiche del tuo personaggio.",uses:"1 sola volta per account",type:"world"},
+  {code:"Sub2UncleKizaru",title:"Reset statistiche",world:"🎮 Blox Fruits",desc:"Resetta gratuitamente le statistiche del tuo personaggio.",uses:"1 sola volta per account",type:"world"},
+  {code:"Bignews",title:"Titolo Big News",world:"🎮 Blox Fruits",desc:"Sblocca il titolo speciale 'Big News'.",uses:"1 sola volta per account",type:"world"},
+  {code:"Fudd10",title:"1 Beli",world:"🎮 Blox Fruits",desc:"1 Beli omaggio.",uses:"1 sola volta per account",type:"world"},
+  {code:"fudd10_v2",title:"2 Beli",world:"🎮 Blox Fruits",desc:"2 Beli omaggio.",uses:"1 sola volta per account",type:"world"},
+  {code:"CHANDLER",title:"Codice scherzo",world:"🎮 Blox Fruits",desc:"Codice ufficiale di scherzo, non dà nessuna ricompensa.",uses:"1 sola volta per account",type:"world"},
+  {code:"G00DHPg00dLife!",title:"RELLcoins e Spins",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: RELLcoins e Spins. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"NewFREEFALLings2026!",title:"25.000 RELLcoins e 45 Spins",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: 25.000 RELLcoins e 45 Spins. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"20NewCloaksAdded!",title:"10.000 RELLcoins e 100 Spins",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: 10.000 RELLcoins e 100 Spins. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"FixUpdateIsOutEarly!",title:"10.000 RELLcoins e 100 Spins",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: 10.000 RELLcoins e 100 Spins. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"FixingShindoBuggyTimes!",title:"RELLcoins e Spins",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: RELLcoins e Spins. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"LetsGOOOO40k!",title:"RELLcoins e Spins",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: RELLcoins e Spins. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"TickDamageBugs!",title:"RELLcoins e Spins",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: RELLcoins e Spins. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"PatchUpdate249point5!",title:"RELLcoins e Spins",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: RELLcoins e Spins. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"FACEIDFIXUPD!",title:"150 Spins e 15.000 RELLcoins",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: 150 Spins e 15.000 RELLcoins. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"6YearsofShindoSoon!",title:"RELLcoins e Spins",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: RELLcoins e Spins. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"Shindo4Life2026!",title:"RELLcoins e Spins",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: RELLcoins e Spins. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"ShindoLife2026Peak!",title:"RELLcoins e Spins",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: RELLcoins e Spins. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"WalkingOnTheWalls!",title:"RELLcoins e Spins",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: RELLcoins e Spins. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"ShindoDownAGAIN2x!",title:"25.000 RELLcoins e 250 Spins",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: 25.000 RELLcoins e 250 Spins. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"ThisPlatformaintReady!",title:"Spins e RELLcoins gratuiti",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Spins e RELLcoins gratuiti. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"TheCommunitygonnaEat!",title:"Spins e RELLcoins gratuiti",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Spins e RELLcoins gratuiti. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"BoredomWillBeRescued!",title:"Spins e RELLcoins gratuiti",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Spins e RELLcoins gratuiti. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"WePerfectedRELLSeas!",title:"5.000 RELLcoins",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: 5.000 RELLcoins. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"ofOurGames!",title:"Spins e RELLcoins gratuiti",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Spins e RELLcoins gratuiti. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"forTheFuture!",title:"Spins e RELLcoins gratuiti",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Spins e RELLcoins gratuiti. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"beforeWerecord!",title:"Spins e RELLcoins gratuiti",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Spins e RELLcoins gratuiti. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"WeGotaLotofTestingtoDo!",title:"Spins e RELLcoins gratuiti",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Spins e RELLcoins gratuiti. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"RELLSeasMovie3!",title:"Spins e RELLcoins gratuiti",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Spins e RELLcoins gratuiti. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"neverENDING!",title:"Spins e RELLcoins gratuiti",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Spins e RELLcoins gratuiti. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"theWorkloadSeems!",title:"Spins e RELLcoins gratuiti",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Spins e RELLcoins gratuiti. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"RELLGIFTsc!",title:"Server creator gratuito",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Server creator gratuito. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"Year5ShindoLife!",title:"RELLcoins e Spins bonus",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: RELLcoins e Spins bonus. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"RELLGIFTbag!",title:"Bloodline bag gratuita",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Bloodline bag gratuita. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"5YearsReleased!",title:"Spins e RELLcoins gratuiti",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Spins e RELLcoins gratuiti. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"5YearSL2!",title:"RELLcoins e Spins bonus",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: RELLcoins e Spins bonus. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"ShindoLife5YearCodes!",title:"Spins e RELLcoins gratuiti",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Spins e RELLcoins gratuiti. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"5YearsOfShindoLife!",title:"Spins e RELLcoins gratuiti",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Spins e RELLcoins gratuiti. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"TimeFliesForFiveYears!",title:"Spins e RELLcoins gratuiti",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Spins e RELLcoins gratuiti. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"ITSBeen5Years!",title:"Spins e RELLcoins gratuiti",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Spins e RELLcoins gratuiti. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"ThankYouAllTruly!",title:"5.000 RELLcoins",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: 5.000 RELLcoins. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"ButWelooktowardThe!",title:"Spins e RELLcoins gratuiti",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Spins e RELLcoins gratuiti. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"ItrulyDOMissTheseTimes!",title:"RELLcoins e Spins bonus",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: RELLcoins e Spins bonus. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"FutureAndRELLSeas!",title:"Spins e RELLcoins gratuiti",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Spins e RELLcoins gratuiti. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"IsTheNextinLine!",title:"Spins e RELLcoins gratuiti",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Spins e RELLcoins gratuiti. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"ItsTrulyLegendary!",title:"Spins e RELLcoins gratuiti",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Spins e RELLcoins gratuiti. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"OneOfaKind!",title:"Spins e RELLcoins gratuiti",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: Spins e RELLcoins gratuiti. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"Gem239!",title:"RELLcoins e Spins",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: RELLcoins e Spins. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"2mLikesC0d3d!",title:"40.000 RELLcoins e 400 Spins",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: 40.000 RELLcoins e 400 Spins. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"RELLGems!",title:"10.000 RELLcoins",world:"🎮 Shindo Life",desc:"Riscatta per ottenere: 10.000 RELLcoins. Usa il pulsante [YouTube Code] nella schermata Edit.",uses:"1 sola volta per account",type:"world"},
+  {code:"fourtunate",title:"Marshmallow Bee + premi",world:"🎮 Bee Swarm Simulator",desc:"1 Marshmallow Bee, 4 Fragole, 4 Semi di girasole, 4 Mirtilli, 4 Ananas, 4 Micro-Converter, 4 Field Dice, 4 Gumdrops, 4 Jelly Beans, 4 Stinger.",uses:"1 sola volta per account",type:"world"},
+  {code:"LatePresents",title:"2 Presents",world:"🎮 Bee Swarm Simulator",desc:"2 regali con oggetti casuali.",uses:"1 sola volta per account",type:"world"},
+  {code:"FrogFix",title:"Premi gratuiti",world:"🎮 Bee Swarm Simulator",desc:"Premi vari gratuiti.",uses:"1 sola volta per account",type:"world"},
+  {code:"DiscordMillion",title:"Premi Discord",world:"🎮 Bee Swarm Simulator",desc:"Premi speciali per il traguardo di 1 milione di membri su Discord.",uses:"1 sola volta per account",type:"world"},
+  {code:"15MMembers",title:"Honey e Tickets",world:"🎮 Bee Swarm Simulator",desc:"Honey e Tickets gratuiti. Richiede iscrizione al gruppo Bee Swarm Simulator Club.",uses:"1 sola volta per account",type:"world"},
+  {code:"38217",title:"Gumdrops gratuiti",world:"🎮 Bee Swarm Simulator",desc:"Gumdrops gratuiti.",uses:"1 sola volta per account",type:"world"},
+  {code:"BeesBuzz123",title:"Honey Boost",world:"🎮 Bee Swarm Simulator",desc:"Honey Boost temporaneo.",uses:"1 sola volta per account",type:"world"},
+  {code:"ClubBean",title:"Magic Bean",world:"🎮 Bee Swarm Simulator",desc:"Magic Bean gratuita. Richiede iscrizione al gruppo Bee Swarm Simulator Club.",uses:"1 sola volta per account",type:"world"},
+  {code:"DIY",title:"Kinetic Staff",world:"🎮 Island of Move",desc:"Bastone cinetico da schiena. Riscatta dentro Island of Move.",uses:"1 sola volta per account",type:"world"},
+  {code:"SETTINGTHESTAGE",title:"Build It Backpack",world:"🎮 Island of Move",desc:"Zaino da costruttore. Riscatta dentro Island of Move.",uses:"1 sola volta per account",type:"world"},
+  {code:"GETMOVING",title:"Speedy Shades",world:"🎮 Island of Move",desc:"Occhiali da sole aerodinamici. Riscatta dentro Island of Move.",uses:"1 sola volta per account",type:"world"},
+  {code:"STRIKEAPOSE",title:"Hustle Hat",world:"🎮 Island of Move",desc:"Cappello stile hustle. Riscatta dentro Island of Move.",uses:"1 sola volta per account",type:"world"},
+  {code:"VICTORYLAP",title:"Cardio Cans",world:"🎮 Island of Move",desc:"Cappello con lattine cardio. Riscatta dentro Island of Move.",uses:"1 sola volta per account",type:"world"},
+  {code:"WORLDALIVE",title:"Crystalline Companion",world:"🎮 Island of Move",desc:"Compagno cristallino da spalla. Riscatta dentro Island of Move.",uses:"1 sola volta per account",type:"world"},
+  {code:"GLIMMER",title:"Head Slime",world:"🎮 Mansion of Wonder",desc:"Gelatina luminescente per la testa. Riscatta dentro Mansion of Wonder.",uses:"1 sola volta per account",type:"world"},
+  {code:"FXARTIST",title:"Artist Backpack",world:"🎮 Mansion of Wonder",desc:"Zaino da artista. Riscatta dentro Mansion of Wonder.",uses:"1 sola volta per account",type:"world"},
+  {code:"BOARDWALK",title:"Ring of Flames",world:"🎮 Mansion of Wonder",desc:"Anello di fiamme vita. Riscatta dentro Mansion of Wonder.",uses:"1 sola volta per account",type:"world"},
+  {code:"PARTICLEWIZARD",title:"Tome of the Magus",world:"🎮 Mansion of Wonder",desc:"Tomo del mago da spalla. Riscatta dentro Mansion of Wonder.",uses:"1 sola volta per account",type:"world"},
+  {code:"THINGSGOBOOM",title:"Ghostly Aura",world:"🎮 Mansion of Wonder",desc:"Aura fantasma vita. Riscatta dentro Mansion of Wonder.",uses:"1 sola volta per account",type:"world"},
+  // ===== MURDER MYSTERY 2 =====
+  {code:"FL4M",title:"Coltello Flamingo",world:"🎮 Murder Mystery 2",desc:"Sblocca il coltello esclusivo Flamingo. Vai su Inventario → Inserisci il codice → Riscatta.",uses:"1 sola volta per account",type:"world"},
+
+  // ===== ANIME DEFENDERS =====
+  {code:"REDONE",title:"1 Exclusive Wish",world:"🎮 Anime Defenders",desc:"1 Exclusive Wish gratuito. Clicca sui tre puntini (...) in alto a sinistra → Codes → Incolla il codice.",uses:"1 sola volta per account",type:"world"},
+  {code:"ELEMENTS",title:"1000 Ancient Relics",world:"🎮 Anime Defenders",desc:"1000 Ancient Relics gratuiti. Clicca sui tre puntini (...) in alto a sinistra → Codes → Incolla il codice.",uses:"1 sola volta per account",type:"world"},
+];
 
   function copyText(text,onSuccess){
     if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -1338,18 +1285,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   }
 
   function getDailyCodes(){
-    var now = new Date();
-    var localMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    var dayIndex = Math.floor(localMidnight / (1000 * 60 * 60 * 24));
-    var anchorDate = new Date(2025, 0, 1).getTime();
-    var anchorDayIndex = Math.floor(anchorDate / (1000 * 60 * 60 * 24));
-    var diffDays = Math.max(0, dayIndex - anchorDayIndex);
-    var count = Math.min(ALL_CODES.length, 10 + diffDays * 10);
-    var pool = [];
-    for(var i=0; i<count; i++){
-      pool.push(ALL_CODES[i]);
-    }
-    return pool;
+    return ALL_CODES;
   }
 
   var activeWorld = "";
@@ -1384,14 +1320,23 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
     }
   }
 
+  function getCodeCategory(item){
+    var details = (item.title + " " + item.desc).toLowerCase();
+    if(/\b(exp|boost|reset|statistiche|statistica|potion|pozion|honey boost)\b/.test(details)) return "boost";
+    if((item.world || "").indexOf("Bee Swarm Simulator") !== -1) return "currency";
+    if(/\b(beli|rellcoins?|spins?|gemme?|gems?|tickets?|relics?|wish|honey|gumdrops?|bean|monete?|coins?)\b/.test(details)) return "currency";
+    return "accessory";
+  }
+
   function renderCodes(){
     if(!promoList) return;
     var hasActiveCriteria = Boolean(searchQuery || activeWorld || activeType);
     var pool = hasActiveCriteria ? ALL_CODES : getDailyCodes();
 
     var filtered = pool.filter(function(item){
-      var matchWorld = !activeWorld || item.world.toLowerCase() === activeWorld;
-      var matchType = !activeType || item.category === activeType;
+      var itemWorld = (item.world || "").replace(/^🎮\s*/, "").trim().toLowerCase();
+      var matchWorld = !activeWorld || itemWorld === activeWorld;
+      var matchType = !activeType || getCodeCategory(item) === activeType;
       var matchQuery = true;
       if(searchQuery){
         var hay = (item.code + " " + item.title + " " + item.desc + " " + item.world + " " + (item.use||"")).toLowerCase();
