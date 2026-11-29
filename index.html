@@ -3,6 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* Evita che il browser ripristini la vecchia posizione dopo un aggiornamento. */
+(function(){
+  if ("scrollRestoration" in history) {
+    history.scrollRestoration = "manual";
+  }
+  function goToTop(){
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("pageshow", function(){
+    goToTop();
+    requestAnimationFrame(function(){
+      requestAnimationFrame(goToTop);
+    });
+  });
+})();
+</script>
 <meta name="description" content="Benvenuto sul sito ufficiale di BloxGame! Facciamo video su Roblox e soprattutto sugli ultimi aggiornamenti di Brookhaven RP, segreti, curiosità e quiz sul gioco.">
 <meta name="keywords" content="BloxGame, Roblox, Brookhaven, aggiornamenti Brookhaven, Brookhaven RP, video Roblox, Roblox Italia, segreti Brookhaven">
 <meta name="theme-color" content="#f6f7fb">
@@ -430,6 +447,10 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   }
   window.addEventListener("hashchange",show);
   show();
+  /* Alcuni browser Android applicano il ripristino dello scroll dopo gli script. */
+  window.addEventListener("load",function(){
+    window.scrollTo(0,0);
+  },{once:true});
 })();
 </script>
 <script>
