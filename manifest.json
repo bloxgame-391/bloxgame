@@ -2,7 +2,7 @@
   "name": "BloxGame – Video su Roblox",
   "short_name": "BloxGame",
   "description": "Codici Roblox, storia, quiz e molto altro dal canale BloxGame",
-  "start_url": "/bloxgame/",
+  "start_url": "bloxgame.duckdns.org",
   "scope": "/bloxgame/",
   "display": "standalone",
   "background_color": "#f6f7fb",
