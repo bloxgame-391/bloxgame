@@ -3,23 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>
-/* Evita che il browser ripristini la vecchia posizione dopo un aggiornamento. */
-(function(){
-  if ("scrollRestoration" in history) {
-    history.scrollRestoration = "manual";
-  }
-  function goToTop(){
-    window.scrollTo(0, 0);
-  }
-  window.addEventListener("pageshow", function(){
-    goToTop();
-    requestAnimationFrame(function(){
-      requestAnimationFrame(goToTop);
-    });
-  });
-})();
-</script>
 <meta name="description" content="Benvenuto sul sito ufficiale di BloxGame! Facciamo video su Roblox e soprattutto sugli ultimi aggiornamenti di Brookhaven RP, segreti, curiosità e quiz sul gioco.">
 <meta name="keywords" content="BloxGame, Roblox, Brookhaven, aggiornamenti Brookhaven, Brookhaven RP, video Roblox, Roblox Italia, segreti Brookhaven">
 <meta name="theme-color" content="#f6f7fb">
@@ -29,6 +12,10 @@
 <meta property="og:title" content="BloxGame – Video su Roblox">
 <meta property="og:description" content="Facciamo video su Roblox e soprattutto sugli aggiornamenti di Brookhaven RP! Scopri novità, curiosità, quiz e promo codes su BloxGame.">
 <meta name="twitter:card" content="summary">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BloxGame">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="https://images.rbxcdn.com/3b6770200424d55776d6540b616a1329.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -194,37 +181,62 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 /* ===== MIGLIORAMENTI MOBILE ===== */
 @media (max-width: 600px) {
-  section{padding:16px 12px}
-  main{padding:0 10px 40px}
-
-  /* Card codici */
-  .code-card{flex-direction:column;align-items:stretch;gap:12px;padding:18px 16px;border-radius:16px;margin-bottom:14px}
-  .code-tag{font-size:19px;font-weight:800;margin-bottom:2px}
-  .code-title{font-size:18px;line-height:1.3}
-  .code-world{font-size:13px;padding:4px 12px;margin:4px 0 8px}
-  .code-desc{font-size:14px;line-height:1.55}
-  .code-use{font-size:14px;margin-top:8px;line-height:1.5}
-  .code-uses{font-size:13px;margin-top:5px}
-  .copy-btn{width:100%;padding:15px;font-size:17px;border-radius:13px;text-align:center;margin-top:4px;border-bottom-width:4px}
-
-  /* Quiz */
-  .quiz-q{font-size:21px;line-height:1.45}
-  .qopt{padding:17px 18px;font-size:17px;border-radius:14px}
-  .quiz-head{flex-direction:column;gap:6px;align-items:flex-start}
-
-  /* Generale */
+  section{padding:18px 14px}
+  .code-card{flex-direction:column;align-items:flex-start;gap:10px;padding:16px}
+  .code-card .copy-btn{width:100%;padding:13px;font-size:16px;border-radius:12px;text-align:center}
+  .code-tag{font-size:18px;margin-bottom:6px}
+  .code-title{font-size:17px}
+  .code-desc{font-size:13px;line-height:1.45}
+  .quiz-q{font-size:21px;line-height:1.4}
+  .qopt{padding:16px 18px;font-size:16px;border-radius:14px}
+  .quiz-head{flex-direction:column;gap:8px;align-items:flex-start}
   h2{font-size:22px}
   h3{font-size:18px}
-  .box{padding:14px 16px}
+  .box{padding:14px}
   .tl li{margin-bottom:20px}
-  .tl b{font-size:15px}
+  .tl b{font-size:16px}
+  main{padding:0 12px 40px}
   .feat{grid-template-columns:1fr}
   .feat div{padding:14px}
   .feat b{font-size:16px}
   .feat span{font-size:15px}
-  .redeem-box{padding:16px}
-  .promo-subtitle{font-size:14px}
 }
+
+/* ===== PWA FUNZIONI ===== */
+.code-actions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.btn-pwa{background:none;border:1.5px solid var(--line);border-radius:999px;padding:5px 13px;font-size:13px;cursor:pointer;color:var(--muted);font-family:inherit;transition:all .15s;display:flex;align-items:center;gap:5px}
+.btn-pwa:hover{border-color:var(--accent2);color:var(--accent2)}
+.btn-fav.on{border-color:#f59e0b;color:#f59e0b;background:rgba(245,158,11,.08)}
+.btn-used.on{border-color:#22c55e;color:#22c55e;background:rgba(34,197,94,.08)}
+.btn-vote.on{border-color:var(--accent2);color:var(--accent2);background:rgba(43,109,246,.08)}
+.code-card.used-card{border-left:4px solid #22c55e}
+.vcount{font-size:12px;color:var(--muted)}
+.comm-wrap{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.comm-item{background:var(--bg);border-radius:10px;padding:8px 12px;margin-bottom:7px;font-size:14px;line-height:1.5}
+.comm-meta{font-size:11px;color:var(--muted);margin-bottom:3px}
+.comm-form{display:flex;gap:8px;margin-top:8px}
+.comm-form input{flex:1;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;font-family:inherit}
+.comm-form button{background:var(--accent2);color:#fff;border:0;border-radius:999px;padding:9px 16px;font-size:14px;cursor:pointer;font-family:inherit;font-weight:700;white-space:nowrap}
+.report-link{font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline;margin-top:7px;display:inline-block}
+/* Modal segnala */
+.rep-modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;animation:fadein .2s}
+.rep-modal[hidden]{display:none}
+.rep-box{background:var(--card);border-radius:20px 20px 0 0;padding:24px 20px 36px;width:100%;max-width:500px}
+.rep-box h4{margin:0 0 14px;font-size:19px}
+.rep-box input,.rep-box textarea{width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font-size:15px;font-family:inherit;margin-bottom:10px;display:block}
+.rep-box textarea{height:80px;resize:none}
+.rep-btns{display:flex;gap:10px}
+.rep-btns button{flex:1;padding:13px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;border:0}
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1b1f2a;color:#fff;padding:12px 22px;border-radius:14px;font-size:14px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.35);white-space:nowrap;animation:fadein .2s}
+.toast[hidden]{display:none}
+/* Install banner */
+.inst-bar{position:fixed;bottom:16px;left:12px;right:12px;background:var(--card);border:2px solid var(--accent2);border-radius:16px;padding:14px 16px;z-index:55;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.inst-bar[hidden]{display:none}
+.inst-bar p{margin:0;font-size:14px;flex:1;line-height:1.4}
+.inst-bar b{display:block;font-size:15px;margin-bottom:3px}
+.inst-bar .ibtn{background:var(--accent2);color:#fff;border:0;border-radius:999px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+.inst-bar .iclose{background:none;border:0;color:var(--muted);font-size:24px;cursor:pointer;padding:0 4px;line-height:1}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"BloxGame","description":"Video, avventure, curiosità e quiz sul mondo di Roblox.","inLanguage":"it-IT"}</script>
 </head>
@@ -232,7 +244,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 <a class="skip-link" href="#main-content">Salta al contenuto</a>
 <div class="cubes" aria-hidden="true"><i style="top:8%;left:6%"></i><i style="top:20%;left:85%"></i><i style="top:55%;left:12%"></i><i style="top:70%;left:78%"></i><i style="top:35%;left:45%"></i><i style="top:85%;left:30%"></i></div>
 <nav aria-label="Navigazione principale">
-  <a href="#home">Home</a>
+  <a href="#home">BloxGame</a>
   <a href="#roblox">Storia di Roblox</a>
   <a href="#quiz">Mini-Quiz</a>
   <a href="#codici">Promo Codes</a>
@@ -352,13 +364,18 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 <b style="font-size:13px;display:block;margin-bottom:6px;color:var(--muted)">Mondo / Categoria</b>
 <select id="filterWorld" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px;font-weight:600">
 <option value="">Tutti i mondi</option>
-<option value="Blox Fruits">Blox Fruits</option>
-<option value="Shindo Life">Shindo Life</option>
-<option value="Bee Swarm Simulator">Bee Swarm Simulator</option>
+<option value="Roblox Hub">Roblox Hub (Globali)</option>
 <option value="Island of Move">Island of Move</option>
 <option value="Mansion of Wonder">Mansion of Wonder</option>
-<option value="Murder Mystery 2">Murder Mystery 2</option>
-<option value="Anime Defenders">Anime Defenders</option>
+<option value="Blox Fruits">Blox Fruits</option>
+<option value="Bee Swarm Simulator">Bee Swarm Simulator</option>
+<option value="Shindo Life">Shindo Life</option>
+<option value="Dress To Impress">Dress To Impress</option>
+<option value="Blade Ball">Blade Ball</option>
+<option value="Pet Simulator 99">Pet Simulator 99</option>
+<option value="Toilet Tower Defense">Toilet Tower Defense</option>
+<option value="All Star Tower Defense">All Star Tower Defense</option>
+<option value="Arsenal">Arsenal</option>
 </select>
 </div>
 <div style="margin-bottom:20px">
@@ -447,10 +464,6 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   }
   window.addEventListener("hashchange",show);
   show();
-  /* Alcuni browser Android applicano il ripristino dello scroll dopo gli script. */
-  window.addEventListener("load",function(){
-    window.scrollTo(0,0);
-  },{once:true});
 })();
 </script>
 <script>
@@ -1306,7 +1319,18 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   }
 
   function getDailyCodes(){
-    return ALL_CODES;
+    var now = new Date();
+    var localMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    var dayIndex = Math.floor(localMidnight / (1000 * 60 * 60 * 24));
+    var anchorDate = new Date(2025, 0, 1).getTime();
+    var anchorDayIndex = Math.floor(anchorDate / (1000 * 60 * 60 * 24));
+    var diffDays = Math.max(0, dayIndex - anchorDayIndex);
+    var count = Math.min(ALL_CODES.length, 10 + diffDays * 10);
+    var pool = [];
+    for(var i=0; i<count; i++){
+      pool.push(ALL_CODES[i]);
+    }
+    return pool;
   }
 
   var activeWorld = "";
@@ -1341,23 +1365,14 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
     }
   }
 
-  function getCodeCategory(item){
-    var details = (item.title + " " + item.desc).toLowerCase();
-    if(/\b(exp|boost|reset|statistiche|statistica|potion|pozion|honey boost)\b/.test(details)) return "boost";
-    if((item.world || "").indexOf("Bee Swarm Simulator") !== -1) return "currency";
-    if(/\b(beli|rellcoins?|spins?|gemme?|gems?|tickets?|relics?|wish|honey|gumdrops?|bean|monete?|coins?)\b/.test(details)) return "currency";
-    return "accessory";
-  }
-
   function renderCodes(){
     if(!promoList) return;
     var hasActiveCriteria = Boolean(searchQuery || activeWorld || activeType);
     var pool = hasActiveCriteria ? ALL_CODES : getDailyCodes();
 
     var filtered = pool.filter(function(item){
-      var itemWorld = (item.world || "").replace(/^🎮\s*/, "").trim().toLowerCase();
-      var matchWorld = !activeWorld || itemWorld === activeWorld;
-      var matchType = !activeType || getCodeCategory(item) === activeType;
+      var matchWorld = !activeWorld || item.world.toLowerCase() === activeWorld;
+      var matchType = !activeType || item.category === activeType;
       var matchQuery = true;
       if(searchQuery){
         var hay = (item.code + " " + item.title + " " + item.desc + " " + item.world + " " + (item.use||"")).toLowerCase();
@@ -1500,7 +1515,233 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   }, 60000);
 
   renderCodes();
+  window._renderCodes = renderCodes;
 })();
 </script>
+
+<div class="rep-modal" id="repModal" hidden>
+  <div class="rep-box">
+    <h4>📢 Segnala un codice</h4>
+    <input id="repCode" placeholder="Codice (es. BLUXXY)" autocapitalize="characters">
+    <input id="repTitle" placeholder="Nome oggetto / ricompensa">
+    <input id="repGame" placeholder="Gioco (es. Blox Fruits)">
+    <textarea id="repDesc" placeholder="Descrizione breve..."></textarea>
+    <div class="rep-btns">
+      <button onclick="pwaSubmitReport()" style="background:var(--accent2);color:#fff">Invia</button>
+      <button onclick="document.getElementById('repModal').hidden=true" style="background:var(--bg);border:1.5px solid var(--line);color:var(--text)">Annulla</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="pwaToast" hidden></div>
+
+<div class="inst-bar" id="instBar" hidden>
+  <div style="flex:1"><b>🎮 Installa BloxGame</b><p>Aggiungila alla schermata home!</p></div>
+  <button class="ibtn" id="instBtn">Installa</button>
+  <button class="iclose" id="instClose">×</button>
+</div>
+
+<script>
+// ===== SERVICE WORKER =====
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(function(){});}
+
+// ===== INSTALL =====
+var _deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();_deferredPrompt=e;document.getElementById("instBar").hidden=false;});
+document.getElementById("instBtn").addEventListener("click",function(){if(_deferredPrompt){_deferredPrompt.prompt();_deferredPrompt.userChoice.then(function(){_deferredPrompt=null;document.getElementById("instBar").hidden=true;});}});
+document.getElementById("instClose").addEventListener("click",function(){document.getElementById("instBar").hidden=true;});
+window.addEventListener("appinstalled",function(){document.getElementById("instBar").hidden=true;pwaToast("🎉 BloxGame installata!");});
+
+// ===== TOAST =====
+function pwaToast(msg,ms){var t=document.getElementById("pwaToast");t.textContent=msg;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(function(){t.hidden=true;},ms||2300);}
+
+// ===== STORAGE =====
+function bgGet(k){try{return JSON.parse(localStorage.getItem(k)||"{}");}catch(e){return {};}}
+function bgSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+// ===== PREFERITI =====
+function pwaFav(code,btn){var f=bgGet("bg_favs");if(f[code]){delete f[code];btn.classList.remove("on");btn.innerHTML="☆ Preferito";pwaToast("Rimosso dai preferiti");}else{f[code]=1;btn.classList.add("on");btn.innerHTML="★ Preferito";pwaToast("⭐ Aggiunto ai preferiti!");}bgSet("bg_favs",f);}
+
+// ===== USATO =====
+function pwaUsed(code,btn,card){var u=bgGet("bg_used");if(u[code]){delete u[code];btn.classList.remove("on");btn.innerHTML="✓ Segna come usato";card.classList.remove("used-card");pwaToast("Rimosso dagli usati");}else{u[code]=1;btn.classList.add("on");btn.innerHTML="✅ Usato";card.classList.add("used-card");pwaToast("✅ Segnato come usato!");}bgSet("bg_used",u);}
+
+// ===== VOTI =====
+function pwaVote(code,btn){var v=bgGet("bg_votes");var c=bgGet("bg_vcnt");var sp=btn.querySelector(".vcount");var n=parseInt(c[code]||0);if(v[code]){delete v[code];n=Math.max(0,n-1);btn.classList.remove("on");pwaToast("Voto rimosso");}else{v[code]=1;n++;btn.classList.add("on");pwaToast("👍 Grazie per il voto!");}c[code]=n;if(sp)sp.textContent=n>0?" ("+n+")":"";bgSet("bg_votes",v);bgSet("bg_vcnt",c);}
+
+// ===== COMMENTI =====
+function pwaGetComm(code){return bgGet("bg_c_"+code);}
+function pwaAddComm(code,text){var c=pwaGetComm(code);c[Date.now()]={t:text,d:new Date().toLocaleDateString("it-IT")};bgSet("bg_c_"+code,c);return c;}
+function pwaRenderComm(code,el){var c=pwaGetComm(code);var keys=Object.keys(c);el.innerHTML=keys.length?keys.map(function(k){return "<div class='comm-item'><div class='comm-meta'>"+c[k].d+"</div>"+c[k].t+"</div>";}).join(""):"<p style='color:var(--muted);font-size:13px;margin:0'>Nessun commento ancora.</p>";}
+
+// ===== SEGNALA =====
+window.pwaSubmitReport=function(){var code=document.getElementById("repCode").value.trim();var title=document.getElementById("repTitle").value.trim();var game=document.getElementById("repGame").value.trim();var desc=document.getElementById("repDesc").value.trim();if(!code||!title||!game){pwaToast("⚠️ Compila codice, nome e gioco");return;}var r=bgGet("bg_rep");r[Date.now()]={code:code,title:title,game:game,desc:desc};bgSet("bg_rep",r);document.getElementById("repModal").hidden=true;["repCode","repTitle","repGame","repDesc"].forEach(function(id){document.getElementById(id).value="";});pwaToast("📢 Segnalazione inviata, grazie!");};
+
+// ===== INIEZIONE PULSANTI =====
+function pwaInject(){var favs=bgGet("bg_favs");var used=bgGet("bg_used");var votes=bgGet("bg_votes");var vcnt=bgGet("bg_vcnt");document.querySelectorAll(".code-card").forEach(function(card){if(card.dataset.pwainj)return;card.dataset.pwainj="1";var codeTag=card.querySelector(".code-tag");if(!codeTag)return;var code=codeTag.textContent.trim();if(used[code])card.classList.add("used-card");var n=parseInt(vcnt[code]||0);var acts=document.createElement("div");acts.className="code-actions";var bf=document.createElement("button");bf.className="btn-pwa btn-fav"+(favs[code]?" on":"");bf.innerHTML=(favs[code]?"★":"☆")+" Preferito";bf.onclick=function(){pwaFav(code,bf);};var bu=document.createElement("button");bu.className="btn-pwa btn-used"+(used[code]?" on":"");bu.innerHTML=used[code]?"✅ Usato":"✓ Segna come usato";bu.onclick=function(){pwaUsed(code,bu,card);};var bv=document.createElement("button");bv.className="btn-pwa btn-vote"+(votes[code]?" on":"");bv.innerHTML="👍 Funziona<span class='vcount'>"+(n>0?" ("+n+")":"")+"</span>";bv.onclick=function(){pwaVote(code,bv);};acts.appendChild(bf);acts.appendChild(bu);acts.appendChild(bv);var rep=document.createElement("span");rep.className="report-link";rep.textContent="📢 Segnala un codice";rep.onclick=function(){document.getElementById("repModal").hidden=false;document.getElementById("repCode").value=code;document.getElementById("repCode").focus();};var cw=document.createElement("div");cw.className="comm-wrap";var cl=document.createElement("div");pwaRenderComm(code,cl);var cf=document.createElement("div");cf.className="comm-form";var inp=document.createElement("input");inp.placeholder="Funziona? Scrivi un commento...";inp.maxLength=120;var send=document.createElement("button");send.textContent="Invia";send.onclick=function(){var t=inp.value.trim();if(!t)return;pwaAddComm(code,t);inp.value="";pwaRenderComm(code,cl);pwaToast("💬 Commento aggiunto!");};cf.appendChild(inp);cf.appendChild(send);cw.appendChild(cl);cw.appendChild(cf);card.appendChild(acts);card.appendChild(rep);card.appendChild(cw);});}
+
+// Hook su renderCodes
+function pwaHook(){if(typeof window._renderCodes==="function"){var orig=window._renderCodes;window._renderCodes=function(){orig.apply(this,arguments);setTimeout(pwaInject,150);};setTimeout(pwaInject,300);}else{setTimeout(pwaHook,100);}}
+pwaHook();
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, query, orderBy, onSnapshot, doc, setDoc, getDoc, increment } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCIv95O_wuWM0_c-5OPRluoqHqR82qgdwU",
+  authDomain: "bloxgame-20.firebaseapp.com",
+  projectId: "bloxgame-20",
+  storageBucket: "bloxgame-20.firebasestorage.app",
+  messagingSenderId: "764448767099",
+  appId: "1:764448767099:web:7357f5694c04c5715eb6de",
+  measurementId: "G-8FB3RQSV2J"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+window._db = db;
+window._fbReady = true;
+
+// Espongo le funzioni Firebase globalmente
+window.fbAddComment = async function(code, text) {
+  await addDoc(collection(db, "comments"), {
+    code: code,
+    text: text,
+    time: new Date().toISOString(),
+    ts: Date.now()
+  });
+};
+
+window.fbListenComments = function(code, el) {
+  const q = query(collection(db, "comments"), orderBy("ts", "asc"));
+  return onSnapshot(q, (snap) => {
+    const items = [];
+    snap.forEach(d => {
+      const data = d.data();
+      if(data.code === code) items.push(data);
+    });
+    if(!items.length){
+      el.innerHTML = "<p style='color:var(--muted);font-size:13px;margin:0'>Nessun commento ancora.</p>";
+    } else {
+      el.innerHTML = items.map(c => {
+        const d = new Date(c.ts).toLocaleDateString("it-IT");
+        return "<div class='comm-item'><div class='comm-meta'>"+d+"</div>"+c.text+"</div>";
+      }).join("");
+    }
+  });
+};
+
+window.fbVote = async function(code, voted) {
+  const ref = doc(db, "votes", code);
+  const snap = await getDoc(ref);
+  const cur = snap.exists() ? snap.data().count || 0 : 0;
+  await setDoc(ref, { count: Math.max(0, cur + (voted ? 1 : -1)) });
+  return Math.max(0, cur + (voted ? 1 : -1));
+};
+
+window.fbGetVotes = async function(code) {
+  const snap = await getDoc(doc(db, "votes", code));
+  return snap.exists() ? snap.data().count || 0 : 0;
+};
+
+window.fbReport = async function(code, title, game, desc) {
+  await addDoc(collection(db, "reports"), {
+    code, title, game, desc,
+    ts: Date.now()
+  });
+};
+
+// Sostituisco le funzioni locali con quelle Firebase quando disponibile
+document.addEventListener("DOMContentLoaded", function() {
+  setTimeout(pwaInjectFirebase, 800);
+});
+</script>
+
+<script>
+function pwaInjectFirebase(){
+  document.querySelectorAll(".code-card").forEach(function(card){
+    if(card.dataset.fbinj) return;
+    card.dataset.fbinj = "1";
+    var codeTag = card.querySelector(".code-tag");
+    if(!codeTag) return;
+    var code = codeTag.textContent.trim();
+
+    // Aggiungo listeners Firebase ai commenti se non già fatto
+    var commList = card.querySelector(".comm-wrap > div:first-child");
+    var commInput = card.querySelector(".comm-form input");
+    var commSend = card.querySelector(".comm-form button");
+
+    if(commList && window.fbListenComments){
+      window.fbListenComments(code, commList);
+    }
+
+    if(commSend && commInput && window.fbAddComment){
+      // Rimuovo il vecchio listener e ne aggiungo uno Firebase
+      var newSend = commSend.cloneNode(true);
+      commSend.parentNode.replaceChild(newSend, commSend);
+      newSend.onclick = function(){
+        var t = commInput.value.trim();
+        if(!t) return;
+        window.fbAddComment(code, t);
+        commInput.value = "";
+        pwaToast("💬 Commento aggiunto!");
+      };
+    }
+
+    // Voti Firebase
+    var btnV = card.querySelector(".btn-vote");
+    if(btnV && window.fbGetVotes){
+      window.fbGetVotes(code).then(function(n){
+        var sp = btnV.querySelector(".vcount");
+        if(sp) sp.textContent = n > 0 ? " (" + n + ")" : "";
+      });
+
+      var newBtnV = btnV.cloneNode(true);
+      btnV.parentNode.replaceChild(newBtnV, btnV);
+      newBtnV.onclick = function(){
+        var favs = bgGet("bg_votes");
+        var voted = !favs[code];
+        if(voted){ favs[code] = 1; } else { delete favs[code]; }
+        bgSet("bg_votes", favs);
+        window.fbVote(code, voted).then(function(n){
+          newBtnV.classList.toggle("on", voted);
+          var sp = newBtnV.querySelector(".vcount");
+          if(sp) sp.textContent = n > 0 ? " (" + n + ")" : "";
+          pwaToast(voted ? "👍 Grazie per il voto!" : "Voto rimosso");
+        });
+      };
+      var favs = bgGet("bg_votes");
+      newBtnV.classList.toggle("on", !!favs[code]);
+    }
+
+    // Segnala Firebase
+    var repLink = card.querySelector(".report-link");
+    if(repLink){
+      repLink.onclick = function(){
+        document.getElementById("repModal").hidden = false;
+        document.getElementById("repCode").value = code;
+      };
+    }
+  });
+}
+
+// Override submit report con Firebase
+window.pwaSubmitReport = function(){
+  var code = document.getElementById("repCode").value.trim();
+  var title = document.getElementById("repTitle").value.trim();
+  var game = document.getElementById("repGame").value.trim();
+  var desc = document.getElementById("repDesc").value.trim();
+  if(!code||!title||!game){ pwaToast("⚠️ Compila codice, nome e gioco"); return; }
+  if(window.fbReport){
+    window.fbReport(code, title, game, desc).then(function(){
+      document.getElementById("repModal").hidden = true;
+      ["repCode","repTitle","repGame","repDesc"].forEach(function(id){ document.getElementById(id).value = ""; });
+      pwaToast("📢 Segnalazione inviata, grazie!");
+    });
+  }
+};
+</script>
+
 </body>
 </html>
