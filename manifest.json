@@ -1,11 +1,11 @@
 {
   "name": "BloxGame",
   "short_name": "BloxGame",
-  "description": "Codici Roblox, storia, quiz e molto altro su roblox",
-  "start_url": "bloxgame.duckdns.org",
-  "scope": "/bloxgame/",
+  "description": "Codici Roblox, storia, quiz e molto altro dal canale BloxGame",
+  "start_url": "https://bloxgame.duckdns.org/",
+  "scope": "https://bloxgame.duckdns.org/",
   "display": "standalone",
-  "background_color": "#f6f7fb",
+  "background_color": "#000000",
   "theme_color": "#e2231a",
   "orientation": "portrait-primary",
   "lang": "it",
@@ -15,6 +15,6 @@
   ],
   "categories": ["games","entertainment"],
   "shortcuts": [
-    {"name":"Promo Codes","short_name":"Codici","description":"Vai ai codici promozionali Roblox","url":"/bloxgame/#codici"}
+    {"name":"Promo Codes","short_name":"Codici","description":"Vai ai codici promozionali Roblox","url":"https://bloxgame.duckdns.org/#codici"}
   ]
 }
