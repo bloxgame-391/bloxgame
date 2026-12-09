@@ -1741,7 +1741,17 @@ async function initNotifBtn(){
       }
       var reg = await navigator.serviceWorker.ready;
       var messaging = getMessaging(app);
-      var token = await getToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+      var token = null;
+      var lastErr = null;
+      for(var i = 0; i < 3 && !token; i++){
+        try{
+          if(i > 0){ msg.textContent = "Attivazione in corso... (tentativo " + (i+1) + ")"; await new Promise(function(r){ setTimeout(r, 2500); }); }
+          token = await getToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+        }catch(err){
+          lastErr = err;
+        }
+      }
+      if(!token && lastErr) throw lastErr;
       if(token){
         await setDoc(doc(db, "tokens", token), { token: token, ts: Date.now() });
         msg.textContent = "✅ Notifiche attivate! Ti avviseremo sui nuovi codici.";
