@@ -1726,14 +1726,13 @@ async function initNotifBtn(){
   setState();
 
   btn.addEventListener("click", async function(){
-    if(Notification.permission === "granted"){
-      msg.textContent = "Le notifiche sono già attive su questo dispositivo.";
-      return;
-    }
     btn.disabled = true;
     msg.textContent = "Attivazione in corso...";
     try{
-      var perm = await Notification.requestPermission();
+      var perm = Notification.permission;
+      if(perm !== "granted"){
+        perm = await Notification.requestPermission();
+      }
       if(perm !== "granted"){
         msg.textContent = "Permesso negato. Puoi riattivarlo dalle impostazioni del browser.";
         btn.disabled = false;
@@ -1747,10 +1746,11 @@ async function initNotifBtn(){
         await setDoc(doc(db, "tokens", token), { token: token, ts: Date.now() });
         msg.textContent = "✅ Notifiche attivate! Ti avviseremo sui nuovi codici.";
       } else {
-        msg.textContent = "⚠️ Non sono riuscito ad attivare le notifiche. Riprova più tardi.";
+        msg.textContent = "⚠️ Non sono riuscito a ottenere il token (nessun errore, ma token vuoto).";
       }
     }catch(e){
-      msg.textContent = "⚠️ Errore durante l'attivazione. Riprova più tardi.";
+      console.error("Errore attivazione notifiche:", e);
+      msg.textContent = "⚠️ Errore: " + (e && e.code ? e.code : (e && e.message ? e.message : "sconosciuto"));
     }
     btn.disabled = false;
     setState();
