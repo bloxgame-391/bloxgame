@@ -217,6 +217,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 .comm-form{display:flex;gap:8px;margin-top:8px}
 .comm-form input{flex:1;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;font-family:inherit}
 .comm-form button{background:var(--accent2);color:#fff;border:0;border-radius:999px;padding:9px 16px;font-size:14px;cursor:pointer;font-family:inherit;font-weight:700;white-space:nowrap}
+.code-exp{display:block;font-size:12px;font-weight:700;color:var(--accent2);margin-top:4px}.code-exp.soon{color:#d9822b}.code-exp.gone{color:var(--accent)}.new-rep-btn{display:block;margin:0 0 12px 4px;padding:9px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .report-link{font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline;margin-top:7px;display:inline-block}
 /* Modal segnala */
 .rep-modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;animation:fadein .2s}
@@ -331,6 +332,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   </div>
 </div>
 
+<button type="button" class="new-rep-btn" id="newRepBtn">➕ Aggiungi un nuovo codice</button>
 <p id="promo-count" class="small" style="margin: 0 0 14px 4px; font-weight: 700; color: var(--muted);">Codici: —</p>
 <div id="promo-list" aria-live="polite"></div>
 
@@ -353,6 +355,10 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 <div class="row"><a class="btn wa info" data-name="Canale WhatsApp" data-desc="Il nostro canale WhatsApp. Qui pubblichiamo gli aggiornamenti sui nuovi video, le novità del canale e gli annunci, direttamente sul tuo telefono. È un canale a senso unico: noi pubblichiamo e tu leggi e puoi reagire ai messaggi." data-url="https://whatsapp.com/channel/0029Vb7l3YfJZg47366nmT2d" data-app="whatsapp://channel/0029Vb7l3YfJZg47366nmT2d" href="https://whatsapp.com/channel/0029Vb7l3YfJZg47366nmT2d" target="_blank" rel="noopener noreferrer">💬 Canale WhatsApp</a><button type="button" class="qr" aria-label="Ingrandisci il QR code del canale WhatsApp" data-name="Canale WhatsApp" data-url="https://whatsapp.com/channel/0029Vb7l3YfJZg47366nmT2d"></button></div>
 </div>
 <p class="small" style="text-align:center">Tocca un QR code per ingrandirlo.</p>
+<div style="margin-top:24px;text-align:center">
+<button type="button" id="notifBtn" class="btn alt" style="width:100%;max-width:320px">🔔 Attiva notifiche</button>
+<p class="small" id="notifMsg" style="margin-top:8px"></p>
+</div>
 </section>
 </main>
 
@@ -385,6 +391,15 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 <option value="accessory">Accessorio Avatar & Skin</option>
 <option value="boost">Boost & Statistiche (XP, Reset, Pozioni)</option>
 <option value="currency">Ticket, Gemme & Monete</option>
+</select>
+</div>
+<div style="margin-bottom:20px">
+<b style="font-size:13px;display:block;margin-bottom:6px;color:var(--muted)">Scadenza</b>
+<select id="filterExp" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px;font-weight:600">
+<option value="">Tutte</option>
+<option value="has">Con data di scadenza</option>
+<option value="7">Scadono entro 7 giorni</option>
+<option value="expired">Già scaduti</option>
 </select>
 </div>
 <div style="display:flex;gap:10px">
@@ -1335,6 +1350,11 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 
   var activeWorld = "";
   var activeType = "";
+  var activeExp = "";
+  var fExp = document.getElementById("filterExp");
+  function expEnd(e){var p=e.split("-");return new Date(+p[0],+p[1]-1,+p[2],23,59,59).getTime();}
+  function expText(e){var ms=expEnd(e)-Date.now();if(ms<=0)return {t:"⛔ Scaduto",c:"gone"};var m=Math.floor(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return {t:"⏰ Scade tra "+(d>0?d+"g ":"")+h+"h "+mi+"m",c:d<3?"soon":""};}
+  function tickExp(){[].forEach.call(document.querySelectorAll(".code-exp[data-exp]"),function(el){var r=expText(el.dataset.exp);el.textContent=r.t;el.className="code-exp "+r.c;});}
   var searchQuery = "";
   var lastDayIndex = getLocalDayIndex();
 
@@ -1356,7 +1376,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   var fType = document.getElementById("filterType");
 
   function updateFilterButtonUI(){
-    var count = (activeWorld ? 1 : 0) + (activeType ? 1 : 0);
+    var count = (activeWorld ? 1 : 0) + (activeType ? 1 : 0) + (activeExp ? 1 : 0);
     if(fBtn){
       fBtn.classList.toggle("active", count > 0);
     }
@@ -1367,7 +1387,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 
   function renderCodes(){
     if(!promoList) return;
-    var hasActiveCriteria = Boolean(searchQuery || activeWorld || activeType);
+    var hasActiveCriteria = Boolean(searchQuery || activeWorld || activeType || activeExp);
     var pool = hasActiveCriteria ? ALL_CODES : getDailyCodes();
 
     var filtered = pool.filter(function(item){
@@ -1378,7 +1398,16 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
         var hay = (item.code + " " + item.title + " " + item.desc + " " + item.world + " " + (item.use||"")).toLowerCase();
         matchQuery = hay.indexOf(searchQuery) !== -1;
       }
-      return matchWorld && matchType && matchQuery;
+      var matchExp = true;
+      if(activeExp){
+        if(!item.exp){matchExp = false;}
+        else{
+          var left = expEnd(item.exp) - Date.now();
+          if(activeExp === "7") matchExp = left > 0 && left <= 7*86400000;
+          else if(activeExp === "expired") matchExp = left <= 0;
+        }
+      }
+      return matchWorld && matchType && matchQuery && matchExp;
     });
 
     var html = "";
@@ -1391,11 +1420,13 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
         + '<span class="code-desc">' + item.desc + '</span>'
         + (item.use ? '<span class="code-use">' + item.use + '</span>' : '')
         + (item.uses ? '<span class="code-uses">' + item.uses + '</span>' : '')
+        + (item.exp ? '<span class="code-exp" data-exp="' + item.exp + '"></span>' : '')
         + '</div>'
         + '<button type="button" class="copy-btn" data-code="' + item.code + '">Copia</button>'
         + '</div>';
     });
     promoList.innerHTML = html;
+    tickExp();
     var countEl = document.getElementById("promo-count");
     if(countEl){
       countEl.textContent = "Codici: " + filtered.length;
@@ -1472,6 +1503,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
     fBtn.addEventListener("click", function(){
       if(fWorld) fWorld.value = activeWorld;
       if(fType) fType.value = activeType;
+      if(fExp) fExp.value = activeExp;
       fModal.hidden = false;
     });
   }
@@ -1488,6 +1520,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
     fApply.addEventListener("click", function(){
       activeWorld = fWorld ? fWorld.value.trim().toLowerCase() : "";
       activeType = fType ? fType.value.trim().toLowerCase() : "";
+      activeExp = fExp ? fExp.value : "";
       updateFilterButtonUI();
       renderCodes();
       if(fModal) fModal.hidden = true;
@@ -1498,14 +1531,19 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
     fReset.addEventListener("click", function(){
       if(fWorld) fWorld.value = "";
       if(fType) fType.value = "";
+      if(fExp) fExp.value = "";
       activeWorld = "";
       activeType = "";
+      activeExp = "";
       updateFilterButtonUI();
       renderCodes();
       if(fModal) fModal.hidden = true;
     });
   }
 
+  setInterval(tickExp, 60000);
+  var nrb = document.getElementById("newRepBtn");
+  if(nrb){nrb.addEventListener("click", function(){["repCode","repTitle","repGame","repDesc","repUses"].forEach(function(id){document.getElementById(id).value="";});document.getElementById("repModal").hidden=false;document.getElementById("repCode").focus();});}
   setInterval(function(){
     var currentDay = getLocalDayIndex();
     if(currentDay !== lastDayIndex){
@@ -1525,6 +1563,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
     <input id="repCode" placeholder="Codice (es. BLUXXY)" autocapitalize="characters">
     <input id="repTitle" placeholder="Nome oggetto / ricompensa">
     <input id="repGame" placeholder="Gioco (es. Blox Fruits)">
+    <input id="repUses" placeholder="Quante volte si può usare (es. 1 sola volta per account)">
     <textarea id="repDesc" placeholder="Descrizione breve..."></textarea>
     <div class="rep-btns">
       <button onclick="pwaSubmitReport()" style="background:var(--accent2);color:#fff">Invia</button>
@@ -1574,7 +1613,7 @@ function pwaAddComm(code,text){var c=pwaGetComm(code);c[Date.now()]={t:text,d:ne
 function pwaRenderComm(code,el){var c=pwaGetComm(code);var keys=Object.keys(c);el.innerHTML=keys.length?keys.map(function(k){return "<div class='comm-item'><div class='comm-meta'>"+c[k].d+"</div>"+c[k].t+"</div>";}).join(""):"<p style='color:var(--muted);font-size:13px;margin:0'>Nessun commento ancora.</p>";}
 
 // ===== SEGNALA =====
-window.pwaSubmitReport=function(){var code=document.getElementById("repCode").value.trim();var title=document.getElementById("repTitle").value.trim();var game=document.getElementById("repGame").value.trim();var desc=document.getElementById("repDesc").value.trim();if(!code||!title||!game){pwaToast("⚠️ Compila codice, nome e gioco");return;}var r=bgGet("bg_rep");r[Date.now()]={code:code,title:title,game:game,desc:desc};bgSet("bg_rep",r);document.getElementById("repModal").hidden=true;["repCode","repTitle","repGame","repDesc"].forEach(function(id){document.getElementById(id).value="";});pwaToast("📢 Segnalazione inviata, grazie!");};
+window.pwaSubmitReport=function(){var code=document.getElementById("repCode").value.trim();var title=document.getElementById("repTitle").value.trim();var game=document.getElementById("repGame").value.trim();var desc=document.getElementById("repDesc").value.trim();var uses=document.getElementById("repUses").value.trim();if(!code||!title||!game){pwaToast("⚠️ Compila codice, nome e gioco");return;}var r=bgGet("bg_rep");r[Date.now()]={code:code,title:title,game:game,desc:desc,uses:uses};bgSet("bg_rep",r);document.getElementById("repModal").hidden=true;["repCode","repTitle","repGame","repDesc","repUses"].forEach(function(id){document.getElementById(id).value="";});pwaToast("📢 Segnalazione inviata, grazie!");};
 
 // ===== INIEZIONE PULSANTI =====
 function pwaInject(){var favs=bgGet("bg_favs");var used=bgGet("bg_used");var votes=bgGet("bg_votes");var vcnt=bgGet("bg_vcnt");document.querySelectorAll(".code-card").forEach(function(card){if(card.dataset.pwainj)return;card.dataset.pwainj="1";var codeTag=card.querySelector(".code-tag");if(!codeTag)return;var code=codeTag.textContent.trim();if(used[code])card.classList.add("used-card");var n=parseInt(vcnt[code]||0);var acts=document.createElement("div");acts.className="code-actions";var bf=document.createElement("button");bf.className="btn-pwa btn-fav"+(favs[code]?" on":"");bf.innerHTML=(favs[code]?"★":"☆")+" Preferito";bf.onclick=function(){pwaFav(code,bf);};var bu=document.createElement("button");bu.className="btn-pwa btn-used"+(used[code]?" on":"");bu.innerHTML=used[code]?"✅ Usato":"✓ Segna come usato";bu.onclick=function(){pwaUsed(code,bu,card);};var bv=document.createElement("button");bv.className="btn-pwa btn-vote"+(votes[code]?" on":"");bv.innerHTML="👍 Funziona<span class='vcount'>"+(n>0?" ("+n+")":"")+"</span>";bv.onclick=function(){pwaVote(code,bv);};acts.appendChild(bf);acts.appendChild(bu);acts.appendChild(bv);var rep=document.createElement("span");rep.className="report-link";rep.textContent="📢 Segnala un codice";rep.onclick=function(){document.getElementById("repModal").hidden=false;document.getElementById("repCode").value=code;document.getElementById("repCode").focus();};var cw=document.createElement("div");cw.className="comm-wrap";var cl=document.createElement("div");pwaRenderComm(code,cl);var cf=document.createElement("div");cf.className="comm-form";var inp=document.createElement("input");inp.placeholder="Funziona? Scrivi un commento...";inp.maxLength=120;var send=document.createElement("button");send.textContent="Invia";send.onclick=function(){var t=inp.value.trim();if(!t)return;pwaAddComm(code,t);inp.value="";pwaRenderComm(code,cl);pwaToast("💬 Commento aggiunto!");};cf.appendChild(inp);cf.appendChild(send);cw.appendChild(cl);cw.appendChild(cf);card.appendChild(acts);card.appendChild(rep);card.appendChild(cw);});}
@@ -1587,6 +1626,7 @@ pwaHook();
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
 import { getFirestore, collection, addDoc, getDocs, query, orderBy, onSnapshot, doc, setDoc, getDoc, increment } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+import { getMessaging, getToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-messaging.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCIv95O_wuWM0_c-5OPRluoqHqR82qgdwU",
@@ -1645,9 +1685,9 @@ window.fbGetVotes = async function(code) {
   return snap.exists() ? snap.data().count || 0 : 0;
 };
 
-window.fbReport = async function(code, title, game, desc) {
+window.fbReport = async function(code, title, game, desc, uses) {
   await addDoc(collection(db, "reports"), {
-    code, title, game, desc,
+    code, title, game, desc, uses,
     ts: Date.now()
   });
 };
@@ -1656,6 +1696,74 @@ window.fbReport = async function(code, title, game, desc) {
 document.addEventListener("DOMContentLoaded", function() {
   setTimeout(pwaInjectFirebase, 800);
 });
+
+// ===== NOTIFICHE PUSH =====
+const VAPID_KEY = "BPQ1PTHnlqIzEw-6LWvVq8jQXo1ChXV_JeZEOQhJymD30LSP2RvFAYXGo4KofidC2FkhXsih7aJN1-Vmcq8dYAE";
+
+async function initNotifBtn(){
+  var btn = document.getElementById("notifBtn");
+  var msg = document.getElementById("notifMsg");
+  if(!btn) return;
+
+  var supported = false;
+  try{ supported = await isSupported(); }catch(e){}
+  if(!supported || !("Notification" in window) || !("serviceWorker" in navigator)){
+    btn.disabled = true;
+    btn.textContent = "🔕 Notifiche non supportate su questo dispositivo";
+    return;
+  }
+
+  function setState(){
+    if(Notification.permission === "granted"){
+      btn.textContent = "🔔 Notifiche attive";
+    } else if(Notification.permission === "denied"){
+      btn.textContent = "🔕 Notifiche bloccate dal telefono";
+      btn.disabled = true;
+    } else {
+      btn.textContent = "🔔 Attiva notifiche";
+    }
+  }
+  setState();
+
+  btn.addEventListener("click", async function(){
+    if(Notification.permission === "granted"){
+      msg.textContent = "Le notifiche sono già attive su questo dispositivo.";
+      return;
+    }
+    btn.disabled = true;
+    msg.textContent = "Attivazione in corso...";
+    try{
+      var perm = await Notification.requestPermission();
+      if(perm !== "granted"){
+        msg.textContent = "Permesso negato. Puoi riattivarlo dalle impostazioni del browser.";
+        btn.disabled = false;
+        setState();
+        return;
+      }
+      var reg = await navigator.serviceWorker.ready;
+      var messaging = getMessaging(app);
+      var token = await getToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+      if(token){
+        await setDoc(doc(db, "tokens", token), { token: token, ts: Date.now() });
+        msg.textContent = "✅ Notifiche attivate! Ti avviseremo sui nuovi codici.";
+      } else {
+        msg.textContent = "⚠️ Non sono riuscito ad attivare le notifiche. Riprova più tardi.";
+      }
+    }catch(e){
+      msg.textContent = "⚠️ Errore durante l'attivazione. Riprova più tardi.";
+    }
+    btn.disabled = false;
+    setState();
+  });
+
+  try{
+    var messagingFg = getMessaging(app);
+    onMessage(messagingFg, function(payload){
+      pwaToast("🔔 " + ((payload.notification && payload.notification.title) || "Nuovo codice disponibile!"));
+    });
+  }catch(e){}
+}
+document.addEventListener("DOMContentLoaded", function(){ setTimeout(initNotifBtn, 500); });
 </script>
 
 <script>
@@ -1726,17 +1834,17 @@ function pwaInjectFirebase(){
   });
 }
 
-// Override submit report con Firebase
 window.pwaSubmitReport = function(){
   var code = document.getElementById("repCode").value.trim();
   var title = document.getElementById("repTitle").value.trim();
   var game = document.getElementById("repGame").value.trim();
   var desc = document.getElementById("repDesc").value.trim();
+  var uses = document.getElementById("repUses").value.trim();
   if(!code||!title||!game){ pwaToast("⚠️ Compila codice, nome e gioco"); return; }
   if(window.fbReport){
-    window.fbReport(code, title, game, desc).then(function(){
+    window.fbReport(code, title, game, desc, uses).then(function(){
       document.getElementById("repModal").hidden = true;
-      ["repCode","repTitle","repGame","repDesc"].forEach(function(id){ document.getElementById(id).value = ""; });
+      ["repCode","repTitle","repGame","repDesc","repUses"].forEach(function(id){ document.getElementById(id).value = ""; });
       pwaToast("📢 Segnalazione inviata, grazie!");
     });
   }
