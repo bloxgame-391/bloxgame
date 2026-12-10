@@ -1568,6 +1568,23 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   </div>
 </div>
 
+<div class="rep-modal" id="issueModal" hidden>
+  <div class="rep-box">
+    <h4>🚩 Segnala un problema</h4>
+    <input id="issueCode" placeholder="Codice" readonly style="opacity:.75">
+    <select id="issueReason" style="width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:15px;margin-bottom:10px">
+      <option value="non_funziona">❌ Non funziona / scaduto</option>
+      <option value="sbagliato">⚠️ Il codice è sbagliato</option>
+      <option value="altro">💬 Altro problema</option>
+    </select>
+    <textarea id="issueDesc" placeholder="Descrivi il problema (facoltativo)..."></textarea>
+    <div class="rep-btns">
+      <button onclick="pwaSubmitIssue()" style="background:var(--accent2);color:#fff">Invia</button>
+      <button onclick="document.getElementById('issueModal').hidden=true" style="background:var(--bg);border:1.5px solid var(--line);color:var(--text)">Annulla</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="pwaToast" hidden></div>
 
 <div class="inst-bar" id="instBar" hidden>
@@ -1683,10 +1700,33 @@ function pwaRenderComm(code,el){
 }
 
 // ===== SEGNALA =====
+window.pwaSubmitIssue=function(){
+  var code=document.getElementById("issueCode").value.trim();
+  var reason=document.getElementById("issueReason").value;
+  var desc=document.getElementById("issueDesc").value.trim();
+  if(!code){pwaToast("⚠️ Codice mancante");return;}
+  if(window.fbReportIssue){
+    window.fbReportIssue(code,reason,desc).then(function(){
+      document.getElementById("issueModal").hidden=true;
+      document.getElementById("issueDesc").value="";
+      pwaToast("🚩 Segnalazione inviata, grazie!");
+    }).catch(function(err){
+      window.alert("Errore segnalazione: "+(err&&err.code?err.code:err));
+    });
+  } else {
+    var r=bgGet("bg_code_issues");
+    r[Date.now()]={code:code,reason:reason,desc:desc,ts:Date.now()};
+    bgSet("bg_code_issues",r);
+    document.getElementById("issueModal").hidden=true;
+    document.getElementById("issueDesc").value="";
+    pwaToast("🚩 Segnalazione inviata, grazie!");
+  }
+};
+
 window.pwaSubmitReport=function(){var code=document.getElementById("repCode").value.trim();var title=document.getElementById("repTitle").value.trim();var game=document.getElementById("repGame").value.trim();var desc=document.getElementById("repDesc").value.trim();var uses=document.getElementById("repUses").value.trim();if(!code||!title||!game){pwaToast("⚠️ Compila codice, nome e gioco");return;}var r=bgGet("bg_rep");r[Date.now()]={code:code,title:title,game:game,desc:desc,uses:uses};bgSet("bg_rep",r);document.getElementById("repModal").hidden=true;["repCode","repTitle","repGame","repDesc","repUses"].forEach(function(id){document.getElementById(id).value="";});pwaToast("➕ Codice inviato, grazie!");};
 
 // ===== INIEZIONE PULSANTI =====
-function pwaInject(){var favs=bgGet("bg_favs");var used=bgGet("bg_used");var votes=bgGet("bg_votes");var vcnt=bgGet("bg_vcnt");document.querySelectorAll(".code-card").forEach(function(card){if(card.dataset.pwainj)return;card.dataset.pwainj="1";var codeTag=card.querySelector(".code-tag");if(!codeTag)return;var code=codeTag.textContent.trim();if(used[code])card.classList.add("used-card");var n=parseInt(vcnt[code]||0);var acts=document.createElement("div");acts.className="code-actions";var bf=document.createElement("button");bf.className="btn-pwa btn-fav"+(favs[code]?" on":"");bf.innerHTML=(favs[code]?"★":"☆")+" Preferito";bf.onclick=function(){pwaFav(code,bf);};var bu=document.createElement("button");bu.className="btn-pwa btn-used"+(used[code]?" on":"");bu.innerHTML=used[code]?"✅ Usato":"✓ Segna come usato";bu.onclick=function(){pwaUsed(code,bu,card);};var bv=document.createElement("button");bv.className="btn-pwa btn-vote"+(votes[code]?" on":"");bv.innerHTML="👍 Funziona<span class='vcount'>"+(n>0?" ("+n+")":"")+"</span>";bv.onclick=function(){pwaVote(code,bv);};acts.appendChild(bf);acts.appendChild(bu);acts.appendChild(bv);var rep=document.createElement("span");rep.className="report-link";rep.textContent="➕ Aggiungi un codice";rep.onclick=function(){document.getElementById("repModal").hidden=false;document.getElementById("repCode").value=code;document.getElementById("repCode").focus();};var cw=document.createElement("div");cw.className="comm-wrap";var cl=document.createElement("div");pwaRenderComm(code,cl);var cf=document.createElement("div");cf.className="comm-form";var inp=document.createElement("input");inp.placeholder="Funziona? Scrivi un commento...";inp.maxLength=120;var send=document.createElement("button");send.textContent="Invia";send.onclick=function(){var t=inp.value.trim();if(!t)return;pwaAddComm(code,t);inp.value="";pwaRenderComm(code,cl);pwaToast("💬 Commento aggiunto!");};cf.appendChild(inp);cf.appendChild(send);cw.appendChild(cl);cw.appendChild(cf);card.appendChild(acts);card.appendChild(rep);card.appendChild(cw);});}
+function pwaInject(){var favs=bgGet("bg_favs");var used=bgGet("bg_used");var votes=bgGet("bg_votes");var vcnt=bgGet("bg_vcnt");document.querySelectorAll(".code-card").forEach(function(card){if(card.dataset.pwainj)return;card.dataset.pwainj="1";var codeTag=card.querySelector(".code-tag");if(!codeTag)return;var code=codeTag.textContent.trim();if(used[code])card.classList.add("used-card");var n=parseInt(vcnt[code]||0);var acts=document.createElement("div");acts.className="code-actions";var bf=document.createElement("button");bf.className="btn-pwa btn-fav"+(favs[code]?" on":"");bf.innerHTML=(favs[code]?"★":"☆")+" Preferito";bf.onclick=function(){pwaFav(code,bf);};var bu=document.createElement("button");bu.className="btn-pwa btn-used"+(used[code]?" on":"");bu.innerHTML=used[code]?"✅ Usato":"✓ Segna come usato";bu.onclick=function(){pwaUsed(code,bu,card);};var bv=document.createElement("button");bv.className="btn-pwa btn-vote"+(votes[code]?" on":"");bv.innerHTML="👍 Funziona<span class='vcount'>"+(n>0?" ("+n+")":"")+"</span>";bv.onclick=function(){pwaVote(code,bv);};acts.appendChild(bf);acts.appendChild(bu);acts.appendChild(bv);var rep=document.createElement("span");rep.className="report-link";rep.textContent="🚩 Segnala codice";rep.onclick=function(){document.getElementById("issueModal").hidden=false;document.getElementById("issueCode").value=code;};var cw=document.createElement("div");cw.className="comm-wrap";var cl=document.createElement("div");pwaRenderComm(code,cl);var cf=document.createElement("div");cf.className="comm-form";var inp=document.createElement("input");inp.placeholder="Funziona? Scrivi un commento...";inp.maxLength=120;var send=document.createElement("button");send.textContent="Invia";send.onclick=function(){var t=inp.value.trim();if(!t)return;pwaAddComm(code,t);inp.value="";pwaRenderComm(code,cl);pwaToast("💬 Commento aggiunto!");};cf.appendChild(inp);cf.appendChild(send);cw.appendChild(cl);cw.appendChild(cf);card.appendChild(acts);card.appendChild(rep);card.appendChild(cw);});}
 
 // Hook su renderCodes
 function pwaHook(){if(typeof window._renderCodes==="function"){var orig=window._renderCodes;window._renderCodes=function(){orig.apply(this,arguments);setTimeout(pwaInject,150);if(window.fbListenComments)setTimeout(pwaInjectFirebase,250);};setTimeout(pwaInject,300);if(window.fbListenComments)setTimeout(pwaInjectFirebase,400);}else{setTimeout(pwaHook,100);}}
@@ -1828,6 +1868,13 @@ window.fbReport = async function(code, title, game, desc, uses) {
   });
 };
 
+window.fbReportIssue = async function(code, reason, desc) {
+  await addDoc(collection(db, "code_issues"), {
+    code: code, reason: reason, desc: desc,
+    ts: Date.now(), reporterUid: bgDeviceId()
+  });
+};
+
 // Sostituisco le funzioni locali con quelle Firebase quando disponibile
 document.addEventListener("DOMContentLoaded", function() {
   setTimeout(pwaInjectFirebase, 800);
@@ -1892,12 +1939,13 @@ function pwaInjectFirebase(){
       newBtnV.classList.toggle("on", !!favs[code]);
     }
 
-    // Segnala Firebase
+    // Segnala problema codice (Firebase)
     var repLink = card.querySelector(".report-link");
     if(repLink){
+      repLink.textContent = "🚩 Segnala codice";
       repLink.onclick = function(){
-        document.getElementById("repModal").hidden = false;
-        document.getElementById("repCode").value = code;
+        document.getElementById("issueModal").hidden = false;
+        document.getElementById("issueCode").value = code;
       };
     }
   });
