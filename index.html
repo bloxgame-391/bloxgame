@@ -162,7 +162,8 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 .search-clear{border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;padding:0 6px;display:none;line-height:1}
 .search-wrap.open.has-text .search-clear{display:block}
 
-.code-card{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;transition:transform .15s,border-color .15s}
+.code-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;transition:transform .15s,border-color .15s}
+.code-extra{flex-basis:100%;width:100%}
 .code-card:hover{border-color:var(--accent2)}
 .code-info{min-width:0;flex:1}
 .code-title{display:block;font-size:16px;font-weight:800;color:var(--text);margin:2px 0 3px}
@@ -215,6 +216,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 .comm-item{background:var(--bg);border-radius:10px;padding:8px 12px;margin-bottom:7px;font-size:14px;line-height:1.5;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .comm-item-body{min-width:0;flex:1}
 .comm-meta{font-size:11px;color:var(--muted);margin-bottom:3px}
+.comm-orig-toggle{display:block;font-size:11px;color:var(--accent2);cursor:pointer;margin-top:3px;text-decoration:underline;width:fit-content}
 .comm-menu-wrap{position:relative;flex-shrink:0}
 .comm-menu-btn{background:none;border:0;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:2px 6px;font-family:inherit}
 .comm-menu{position:absolute;right:0;top:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.15);z-index:5;min-width:120px;overflow:hidden}
@@ -1610,6 +1612,45 @@ function pwaToast(msg,ms){var t=document.getElementById("pwaToast");t.textConten
 // ===== STORAGE =====
 function bgGet(k){try{return JSON.parse(localStorage.getItem(k)||"{}");}catch(e){return {};}}
 function bgSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var _txCache = {};
+function pwaTranslateOne(text){
+  if(_txCache[text]) return Promise.resolve(_txCache[text]);
+  return fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=it&dt=t&q=" + encodeURIComponent(text))
+    .then(function(res){ return res.json(); })
+    .then(function(data){
+      var translated = (data[0]||[]).map(function(seg){ return seg[0]; }).join("");
+      var srcLang = data[2];
+      var result = { translated: translated, srcLang: srcLang };
+      _txCache[text] = result;
+      return result;
+    })
+    .catch(function(){ return { translated: text, srcLang: "it" }; });
+}
+function pwaAutoTranslate(container){
+  if(!container) return;
+  var els = container.querySelectorAll(".comm-text:not([data-tx])");
+  els.forEach(function(el){
+    el.setAttribute("data-tx","1");
+    var original = el.textContent;
+    if(!original || !original.trim()) return;
+    pwaTranslateOne(original).then(function(r){
+      if(r.srcLang && r.srcLang !== "it" && r.translated && r.translated.trim() && r.translated.trim() !== original.trim()){
+        el.textContent = r.translated;
+        var link = document.createElement("span");
+        link.className = "comm-orig-toggle";
+        link.textContent = "Mostra originale";
+        var showingOriginal = false;
+        link.onclick = function(ev){
+          ev.stopPropagation();
+          showingOriginal = !showingOriginal;
+          el.textContent = showingOriginal ? original : r.translated;
+          link.textContent = showingOriginal ? "Mostra traduzione" : "Mostra originale";
+        };
+        el.parentNode.insertBefore(link, el.nextSibling);
+      }
+    });
+  });
+}
 function bgDeviceId(){
   try{
     var id = localStorage.getItem("bg_device_id");
@@ -1697,6 +1738,7 @@ function pwaRenderComm(code,el){
       },0);
     };
   });
+  pwaAutoTranslate(el);
 }
 
 // ===== SEGNALA =====
@@ -1726,7 +1768,7 @@ window.pwaSubmitIssue=function(){
 window.pwaSubmitReport=function(){var code=document.getElementById("repCode").value.trim();var title=document.getElementById("repTitle").value.trim();var game=document.getElementById("repGame").value.trim();var desc=document.getElementById("repDesc").value.trim();var uses=document.getElementById("repUses").value.trim();if(!code||!title||!game){pwaToast("⚠️ Compila codice, nome e gioco");return;}var r=bgGet("bg_rep");r[Date.now()]={code:code,title:title,game:game,desc:desc,uses:uses};bgSet("bg_rep",r);document.getElementById("repModal").hidden=true;["repCode","repTitle","repGame","repDesc","repUses"].forEach(function(id){document.getElementById(id).value="";});pwaToast("➕ Codice inviato, grazie!");};
 
 // ===== INIEZIONE PULSANTI =====
-function pwaInject(){var favs=bgGet("bg_favs");var used=bgGet("bg_used");var votes=bgGet("bg_votes");var vcnt=bgGet("bg_vcnt");document.querySelectorAll(".code-card").forEach(function(card){if(card.dataset.pwainj)return;card.dataset.pwainj="1";var codeTag=card.querySelector(".code-tag");if(!codeTag)return;var code=codeTag.textContent.trim();if(used[code])card.classList.add("used-card");var n=parseInt(vcnt[code]||0);var acts=document.createElement("div");acts.className="code-actions";var bf=document.createElement("button");bf.className="btn-pwa btn-fav"+(favs[code]?" on":"");bf.innerHTML=(favs[code]?"★":"☆")+" Preferito";bf.onclick=function(){pwaFav(code,bf);};var bu=document.createElement("button");bu.className="btn-pwa btn-used"+(used[code]?" on":"");bu.innerHTML=used[code]?"✅ Usato":"✓ Segna come usato";bu.onclick=function(){pwaUsed(code,bu,card);};var bv=document.createElement("button");bv.className="btn-pwa btn-vote"+(votes[code]?" on":"");bv.innerHTML="👍 Funziona<span class='vcount'>"+(n>0?" ("+n+")":"")+"</span>";bv.onclick=function(){pwaVote(code,bv);};acts.appendChild(bf);acts.appendChild(bu);acts.appendChild(bv);var rep=document.createElement("span");rep.className="report-link";rep.textContent="🚩 Segnala codice";rep.onclick=function(){document.getElementById("issueModal").hidden=false;document.getElementById("issueCode").value=code;};var cw=document.createElement("div");cw.className="comm-wrap";var cl=document.createElement("div");pwaRenderComm(code,cl);var cf=document.createElement("div");cf.className="comm-form";var inp=document.createElement("input");inp.placeholder="Funziona? Scrivi un commento...";inp.maxLength=120;var send=document.createElement("button");send.textContent="Invia";send.onclick=function(){var t=inp.value.trim();if(!t)return;pwaAddComm(code,t);inp.value="";pwaRenderComm(code,cl);pwaToast("💬 Commento aggiunto!");};cf.appendChild(inp);cf.appendChild(send);cw.appendChild(cl);cw.appendChild(cf);card.appendChild(acts);card.appendChild(rep);card.appendChild(cw);});}
+function pwaInject(){var favs=bgGet("bg_favs");var used=bgGet("bg_used");var votes=bgGet("bg_votes");var vcnt=bgGet("bg_vcnt");document.querySelectorAll(".code-card").forEach(function(card){if(card.dataset.pwainj)return;card.dataset.pwainj="1";var codeTag=card.querySelector(".code-tag");if(!codeTag)return;var code=codeTag.textContent.trim();if(used[code])card.classList.add("used-card");var n=parseInt(vcnt[code]||0);var acts=document.createElement("div");acts.className="code-actions";var bf=document.createElement("button");bf.className="btn-pwa btn-fav"+(favs[code]?" on":"");bf.innerHTML=(favs[code]?"★":"☆")+" Preferito";bf.onclick=function(){pwaFav(code,bf);};var bu=document.createElement("button");bu.className="btn-pwa btn-used"+(used[code]?" on":"");bu.innerHTML=used[code]?"✅ Usato":"✓ Segna come usato";bu.onclick=function(){pwaUsed(code,bu,card);};var bv=document.createElement("button");bv.className="btn-pwa btn-vote"+(votes[code]?" on":"");bv.innerHTML="👍 Funziona<span class='vcount'>"+(n>0?" ("+n+")":"")+"</span>";bv.onclick=function(){pwaVote(code,bv);};acts.appendChild(bf);acts.appendChild(bu);acts.appendChild(bv);var rep=document.createElement("span");rep.className="report-link";rep.textContent="🚩 Segnala codice";rep.onclick=function(){document.getElementById("issueModal").hidden=false;document.getElementById("issueCode").value=code;};var cw=document.createElement("div");cw.className="comm-wrap";var cl=document.createElement("div");pwaRenderComm(code,cl);var cf=document.createElement("div");cf.className="comm-form";var inp=document.createElement("input");inp.placeholder="Funziona? Scrivi un commento...";inp.maxLength=120;var send=document.createElement("button");send.textContent="Invia";send.onclick=function(){var t=inp.value.trim();if(!t)return;pwaAddComm(code,t);inp.value="";pwaRenderComm(code,cl);pwaToast("💬 Commento aggiunto!");};cf.appendChild(inp);cf.appendChild(send);cw.appendChild(cl);cw.appendChild(cf);var extra=document.createElement("div");extra.className="code-extra";extra.appendChild(acts);extra.appendChild(rep);extra.appendChild(cw);card.appendChild(extra);});}
 
 // Hook su renderCodes
 function pwaHook(){if(typeof window._renderCodes==="function"){var orig=window._renderCodes;window._renderCodes=function(){orig.apply(this,arguments);setTimeout(pwaInject,150);if(window.fbListenComments)setTimeout(pwaInjectFirebase,250);};setTimeout(pwaInject,300);if(window.fbListenComments)setTimeout(pwaInjectFirebase,400);}else{setTimeout(pwaHook,100);}}
@@ -1845,6 +1887,7 @@ window.fbListenComments = function(code, el) {
         };
       });
     }
+    pwaAutoTranslate(el);
   });
 };
 
