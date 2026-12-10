@@ -212,11 +212,18 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 .code-card.used-card{border-left:4px solid #22c55e}
 .vcount{font-size:12px;color:var(--muted)}
 .comm-wrap{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
-.comm-item{background:var(--bg);border-radius:10px;padding:8px 12px;margin-bottom:7px;font-size:14px;line-height:1.5}
+.comm-item{background:var(--bg);border-radius:10px;padding:8px 12px;margin-bottom:7px;font-size:14px;line-height:1.5;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.comm-item-body{min-width:0;flex:1}
 .comm-meta{font-size:11px;color:var(--muted);margin-bottom:3px}
-.comm-form{display:flex;gap:8px;margin-top:8px}
-.comm-form input{flex:1;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;font-family:inherit}
-.comm-form button{background:var(--accent2);color:#fff;border:0;border-radius:999px;padding:9px 16px;font-size:14px;cursor:pointer;font-family:inherit;font-weight:700;white-space:nowrap}
+.comm-menu-wrap{position:relative;flex-shrink:0}
+.comm-menu-btn{background:none;border:0;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:2px 6px;font-family:inherit}
+.comm-menu{position:absolute;right:0;top:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.15);z-index:5;min-width:120px;overflow:hidden}
+.comm-menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 14px;font-size:13px;font-family:inherit;color:var(--text);cursor:pointer}
+.comm-menu button:hover{background:var(--bg)}
+.comm-menu button.danger{color:var(--accent)}
+.comm-form{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.comm-form input{flex:1;min-width:0;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;font-family:inherit}
+.comm-form button{background:var(--accent2);color:#fff;border:0;border-radius:999px;padding:9px 16px;font-size:14px;cursor:pointer;font-family:inherit;font-weight:700;white-space:nowrap;flex-shrink:0}
 .code-exp{display:block;font-size:12px;font-weight:700;color:var(--accent2);margin-top:4px}.code-exp.soon{color:#d9822b}.code-exp.gone{color:var(--accent)}.new-rep-btn{display:block;margin:0 0 12px 4px;padding:9px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .report-link{font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline;margin-top:7px;display:inline-block}
 /* Modal segnala */
@@ -355,10 +362,6 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 <div class="row"><a class="btn wa info" data-name="Canale WhatsApp" data-desc="Il nostro canale WhatsApp. Qui pubblichiamo gli aggiornamenti sui nuovi video, le novità del canale e gli annunci, direttamente sul tuo telefono. È un canale a senso unico: noi pubblichiamo e tu leggi e puoi reagire ai messaggi." data-url="https://whatsapp.com/channel/0029Vb7l3YfJZg47366nmT2d" data-app="whatsapp://channel/0029Vb7l3YfJZg47366nmT2d" href="https://whatsapp.com/channel/0029Vb7l3YfJZg47366nmT2d" target="_blank" rel="noopener noreferrer">💬 Canale WhatsApp</a><button type="button" class="qr" aria-label="Ingrandisci il QR code del canale WhatsApp" data-name="Canale WhatsApp" data-url="https://whatsapp.com/channel/0029Vb7l3YfJZg47366nmT2d"></button></div>
 </div>
 <p class="small" style="text-align:center">Tocca un QR code per ingrandirlo.</p>
-<div style="margin-top:24px;text-align:center">
-<button type="button" id="notifBtn" class="btn alt" style="width:100%;max-width:320px">🔔 Attiva notifiche</button>
-<p class="small" id="notifMsg" style="margin-top:8px"></p>
-</div>
 </section>
 </main>
 
@@ -370,18 +373,11 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 <b style="font-size:13px;display:block;margin-bottom:6px;color:var(--muted)">Mondo / Categoria</b>
 <select id="filterWorld" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px;font-weight:600">
 <option value="">Tutti i mondi</option>
-<option value="Roblox Hub">Roblox Hub (Globali)</option>
-<option value="Island of Move">Island of Move</option>
-<option value="Mansion of Wonder">Mansion of Wonder</option>
-<option value="Blox Fruits">Blox Fruits</option>
+<option value="Anime Defenders">Anime Defenders</option>
 <option value="Bee Swarm Simulator">Bee Swarm Simulator</option>
+<option value="Blox Fruits">Blox Fruits</option>
+<option value="Murder Mystery 2">Murder Mystery 2</option>
 <option value="Shindo Life">Shindo Life</option>
-<option value="Dress To Impress">Dress To Impress</option>
-<option value="Blade Ball">Blade Ball</option>
-<option value="Pet Simulator 99">Pet Simulator 99</option>
-<option value="Toilet Tower Defense">Toilet Tower Defense</option>
-<option value="All Star Tower Defense">All Star Tower Defense</option>
-<option value="Arsenal">Arsenal</option>
 </select>
 </div>
 <div style="margin-bottom:20px">
@@ -1391,8 +1387,8 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
     var pool = hasActiveCriteria ? ALL_CODES : getDailyCodes();
 
     var filtered = pool.filter(function(item){
-      var matchWorld = !activeWorld || item.world.toLowerCase() === activeWorld;
-      var matchType = !activeType || item.category === activeType;
+      var matchWorld = !activeWorld || item.world.toLowerCase().replace(/^[^\w]+\s*/,"") === activeWorld;
+      var matchType = !activeType || item.type === activeType;
       var matchQuery = true;
       if(searchQuery){
         var hay = (item.code + " " + item.title + " " + item.desc + " " + item.world + " " + (item.use||"")).toLowerCase();
@@ -1559,7 +1555,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 
 <div class="rep-modal" id="repModal" hidden>
   <div class="rep-box">
-    <h4>📢 Segnala un codice</h4>
+    <h4>➕ Aggiungi un codice</h4>
     <input id="repCode" placeholder="Codice (es. BLUXXY)" autocapitalize="characters">
     <input id="repTitle" placeholder="Nome oggetto / ricompensa">
     <input id="repGame" placeholder="Gioco (es. Blox Fruits)">
@@ -1597,6 +1593,16 @@ function pwaToast(msg,ms){var t=document.getElementById("pwaToast");t.textConten
 // ===== STORAGE =====
 function bgGet(k){try{return JSON.parse(localStorage.getItem(k)||"{}");}catch(e){return {};}}
 function bgSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function bgDeviceId(){
+  try{
+    var id = localStorage.getItem("bg_device_id");
+    if(!id){
+      id = "d_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,10);
+      localStorage.setItem("bg_device_id", id);
+    }
+    return id;
+  }catch(e){ return "d_anon"; }
+}
 
 // ===== PREFERITI =====
 function pwaFav(code,btn){var f=bgGet("bg_favs");if(f[code]){delete f[code];btn.classList.remove("on");btn.innerHTML="☆ Preferito";pwaToast("Rimosso dai preferiti");}else{f[code]=1;btn.classList.add("on");btn.innerHTML="★ Preferito";pwaToast("⭐ Aggiunto ai preferiti!");}bgSet("bg_favs",f);}
@@ -1609,24 +1615,87 @@ function pwaVote(code,btn){var v=bgGet("bg_votes");var c=bgGet("bg_vcnt");var sp
 
 // ===== COMMENTI =====
 function pwaGetComm(code){return bgGet("bg_c_"+code);}
-function pwaAddComm(code,text){var c=pwaGetComm(code);c[Date.now()]={t:text,d:new Date().toLocaleDateString("it-IT")};bgSet("bg_c_"+code,c);return c;}
-function pwaRenderComm(code,el){var c=pwaGetComm(code);var keys=Object.keys(c);el.innerHTML=keys.length?keys.map(function(k){return "<div class='comm-item'><div class='comm-meta'>"+c[k].d+"</div>"+c[k].t+"</div>";}).join(""):"<p style='color:var(--muted);font-size:13px;margin:0'>Nessun commento ancora.</p>";}
+function pwaAddComm(code,text){var c=pwaGetComm(code);c[Date.now()]={t:text,d:new Date().toLocaleDateString("it-IT"),u:bgDeviceId()};bgSet("bg_c_"+code,c);return c;}
+function pwaRenderComm(code,el){
+  var c=pwaGetComm(code);var keys=Object.keys(c);
+  if(!keys.length){ el.innerHTML="<p style='color:var(--muted);font-size:13px;margin:0'>Nessun commento ancora.</p>"; return; }
+  var myId = bgDeviceId();
+  el.innerHTML=keys.map(function(k){
+    return "<div class='comm-item'><div class='comm-item-body'><div class='comm-meta'>"+c[k].d+"</div><span class='comm-text'>"+c[k].t+"</span></div>"
+      + "<div class='comm-menu-wrap'><button type='button' class='comm-menu-btn' data-key='"+k+"' data-mine='"+(c[k].u===myId?"1":"0")+"'>⋮</button></div></div>";
+  }).join("");
+  el.querySelectorAll(".comm-menu-btn").forEach(function(btn){
+    btn.onclick=function(ev){
+      ev.stopPropagation();
+      document.querySelectorAll(".comm-menu").forEach(function(m){ m.remove(); });
+      var key=btn.dataset.key;
+      var isMine=btn.dataset.mine==="1";
+      var menu=document.createElement("div");
+      menu.className="comm-menu";
+      if(isMine){
+        var editBtn=document.createElement("button");
+        editBtn.textContent="✏️ Modifica";
+        editBtn.onclick=function(){
+          menu.remove();
+          var cc=pwaGetComm(code);
+          var next=window.prompt("Modifica il tuo commento:", cc[key] ? cc[key].t : "");
+          if(next!==null && next.trim()){
+            cc[key].t=next.trim();
+            bgSet("bg_c_"+code,cc);
+            pwaRenderComm(code,el);
+          }
+        };
+        var delBtn=document.createElement("button");
+        delBtn.className="danger";
+        delBtn.textContent="🗑️ Elimina";
+        delBtn.onclick=function(){
+          menu.remove();
+          if(window.confirm("Eliminare questo commento?")){
+            var cc=pwaGetComm(code);
+            delete cc[key];
+            bgSet("bg_c_"+code,cc);
+            pwaRenderComm(code,el);
+          }
+        };
+        menu.appendChild(editBtn);
+        menu.appendChild(delBtn);
+      }
+      var repBtn=document.createElement("button");
+      repBtn.className="danger";
+      repBtn.textContent="🚩 Segnala";
+      repBtn.onclick=function(){
+        menu.remove();
+        if(window.confirm("Segnalare questo commento perché inappropriato?")){
+          var rr=bgGet("bg_comment_reports");
+          var cc=pwaGetComm(code);
+          rr[Date.now()]={ code:code, text: cc[key]?cc[key].t:"", ts: Date.now() };
+          bgSet("bg_comment_reports", rr);
+          pwaToast("🚩 Commento segnalato, grazie!");
+        }
+      };
+      menu.appendChild(repBtn);
+      btn.parentNode.appendChild(menu);
+      setTimeout(function(){
+        document.addEventListener("click", function closeMenu(){ menu.remove(); document.removeEventListener("click", closeMenu); }, { once:true });
+      },0);
+    };
+  });
+}
 
 // ===== SEGNALA =====
-window.pwaSubmitReport=function(){var code=document.getElementById("repCode").value.trim();var title=document.getElementById("repTitle").value.trim();var game=document.getElementById("repGame").value.trim();var desc=document.getElementById("repDesc").value.trim();var uses=document.getElementById("repUses").value.trim();if(!code||!title||!game){pwaToast("⚠️ Compila codice, nome e gioco");return;}var r=bgGet("bg_rep");r[Date.now()]={code:code,title:title,game:game,desc:desc,uses:uses};bgSet("bg_rep",r);document.getElementById("repModal").hidden=true;["repCode","repTitle","repGame","repDesc","repUses"].forEach(function(id){document.getElementById(id).value="";});pwaToast("📢 Segnalazione inviata, grazie!");};
+window.pwaSubmitReport=function(){var code=document.getElementById("repCode").value.trim();var title=document.getElementById("repTitle").value.trim();var game=document.getElementById("repGame").value.trim();var desc=document.getElementById("repDesc").value.trim();var uses=document.getElementById("repUses").value.trim();if(!code||!title||!game){pwaToast("⚠️ Compila codice, nome e gioco");return;}var r=bgGet("bg_rep");r[Date.now()]={code:code,title:title,game:game,desc:desc,uses:uses};bgSet("bg_rep",r);document.getElementById("repModal").hidden=true;["repCode","repTitle","repGame","repDesc","repUses"].forEach(function(id){document.getElementById(id).value="";});pwaToast("➕ Codice inviato, grazie!");};
 
 // ===== INIEZIONE PULSANTI =====
-function pwaInject(){var favs=bgGet("bg_favs");var used=bgGet("bg_used");var votes=bgGet("bg_votes");var vcnt=bgGet("bg_vcnt");document.querySelectorAll(".code-card").forEach(function(card){if(card.dataset.pwainj)return;card.dataset.pwainj="1";var codeTag=card.querySelector(".code-tag");if(!codeTag)return;var code=codeTag.textContent.trim();if(used[code])card.classList.add("used-card");var n=parseInt(vcnt[code]||0);var acts=document.createElement("div");acts.className="code-actions";var bf=document.createElement("button");bf.className="btn-pwa btn-fav"+(favs[code]?" on":"");bf.innerHTML=(favs[code]?"★":"☆")+" Preferito";bf.onclick=function(){pwaFav(code,bf);};var bu=document.createElement("button");bu.className="btn-pwa btn-used"+(used[code]?" on":"");bu.innerHTML=used[code]?"✅ Usato":"✓ Segna come usato";bu.onclick=function(){pwaUsed(code,bu,card);};var bv=document.createElement("button");bv.className="btn-pwa btn-vote"+(votes[code]?" on":"");bv.innerHTML="👍 Funziona<span class='vcount'>"+(n>0?" ("+n+")":"")+"</span>";bv.onclick=function(){pwaVote(code,bv);};acts.appendChild(bf);acts.appendChild(bu);acts.appendChild(bv);var rep=document.createElement("span");rep.className="report-link";rep.textContent="📢 Segnala un codice";rep.onclick=function(){document.getElementById("repModal").hidden=false;document.getElementById("repCode").value=code;document.getElementById("repCode").focus();};var cw=document.createElement("div");cw.className="comm-wrap";var cl=document.createElement("div");pwaRenderComm(code,cl);var cf=document.createElement("div");cf.className="comm-form";var inp=document.createElement("input");inp.placeholder="Funziona? Scrivi un commento...";inp.maxLength=120;var send=document.createElement("button");send.textContent="Invia";send.onclick=function(){var t=inp.value.trim();if(!t)return;pwaAddComm(code,t);inp.value="";pwaRenderComm(code,cl);pwaToast("💬 Commento aggiunto!");};cf.appendChild(inp);cf.appendChild(send);cw.appendChild(cl);cw.appendChild(cf);card.appendChild(acts);card.appendChild(rep);card.appendChild(cw);});}
+function pwaInject(){var favs=bgGet("bg_favs");var used=bgGet("bg_used");var votes=bgGet("bg_votes");var vcnt=bgGet("bg_vcnt");document.querySelectorAll(".code-card").forEach(function(card){if(card.dataset.pwainj)return;card.dataset.pwainj="1";var codeTag=card.querySelector(".code-tag");if(!codeTag)return;var code=codeTag.textContent.trim();if(used[code])card.classList.add("used-card");var n=parseInt(vcnt[code]||0);var acts=document.createElement("div");acts.className="code-actions";var bf=document.createElement("button");bf.className="btn-pwa btn-fav"+(favs[code]?" on":"");bf.innerHTML=(favs[code]?"★":"☆")+" Preferito";bf.onclick=function(){pwaFav(code,bf);};var bu=document.createElement("button");bu.className="btn-pwa btn-used"+(used[code]?" on":"");bu.innerHTML=used[code]?"✅ Usato":"✓ Segna come usato";bu.onclick=function(){pwaUsed(code,bu,card);};var bv=document.createElement("button");bv.className="btn-pwa btn-vote"+(votes[code]?" on":"");bv.innerHTML="👍 Funziona<span class='vcount'>"+(n>0?" ("+n+")":"")+"</span>";bv.onclick=function(){pwaVote(code,bv);};acts.appendChild(bf);acts.appendChild(bu);acts.appendChild(bv);var rep=document.createElement("span");rep.className="report-link";rep.textContent="➕ Aggiungi un codice";rep.onclick=function(){document.getElementById("repModal").hidden=false;document.getElementById("repCode").value=code;document.getElementById("repCode").focus();};var cw=document.createElement("div");cw.className="comm-wrap";var cl=document.createElement("div");pwaRenderComm(code,cl);var cf=document.createElement("div");cf.className="comm-form";var inp=document.createElement("input");inp.placeholder="Funziona? Scrivi un commento...";inp.maxLength=120;var send=document.createElement("button");send.textContent="Invia";send.onclick=function(){var t=inp.value.trim();if(!t)return;pwaAddComm(code,t);inp.value="";pwaRenderComm(code,cl);pwaToast("💬 Commento aggiunto!");};cf.appendChild(inp);cf.appendChild(send);cw.appendChild(cl);cw.appendChild(cf);card.appendChild(acts);card.appendChild(rep);card.appendChild(cw);});}
 
 // Hook su renderCodes
-function pwaHook(){if(typeof window._renderCodes==="function"){var orig=window._renderCodes;window._renderCodes=function(){orig.apply(this,arguments);setTimeout(pwaInject,150);};setTimeout(pwaInject,300);}else{setTimeout(pwaHook,100);}}
+function pwaHook(){if(typeof window._renderCodes==="function"){var orig=window._renderCodes;window._renderCodes=function(){orig.apply(this,arguments);setTimeout(pwaInject,150);if(window.fbListenComments)setTimeout(pwaInjectFirebase,250);};setTimeout(pwaInject,300);if(window.fbListenComments)setTimeout(pwaInjectFirebase,400);}else{setTimeout(pwaHook,100);}}
 pwaHook();
 </script>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs, query, orderBy, onSnapshot, doc, setDoc, getDoc, increment } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
-import { getMessaging, getToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-messaging.js";
+import { getFirestore, collection, addDoc, getDocs, query, orderBy, onSnapshot, doc, setDoc, getDoc, increment, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCIv95O_wuWM0_c-5OPRluoqHqR82qgdwU",
@@ -1649,7 +1718,8 @@ window.fbAddComment = async function(code, text) {
     code: code,
     text: text,
     time: new Date().toISOString(),
-    ts: Date.now()
+    ts: Date.now(),
+    uid: bgDeviceId()
   });
 };
 
@@ -1659,15 +1729,81 @@ window.fbListenComments = function(code, el) {
     const items = [];
     snap.forEach(d => {
       const data = d.data();
-      if(data.code === code) items.push(data);
+      if(data.code === code) items.push({ id: d.id, text: data.text, ts: data.ts, uid: data.uid });
     });
     if(!items.length){
       el.innerHTML = "<p style='color:var(--muted);font-size:13px;margin:0'>Nessun commento ancora.</p>";
     } else {
+      const myId = bgDeviceId();
       el.innerHTML = items.map(c => {
         const d = new Date(c.ts).toLocaleDateString("it-IT");
-        return "<div class='comm-item'><div class='comm-meta'>"+d+"</div>"+c.text+"</div>";
+        return "<div class='comm-item'><div class='comm-item-body'><div class='comm-meta'>"+d+"</div><span class='comm-text'>"+c.text+"</span></div>"
+          + "<div class='comm-menu-wrap'><button type='button' class='comm-menu-btn' data-cid='"+c.id+"' data-mine='"+(c.uid===myId?"1":"0")+"'>⋮</button></div></div>";
       }).join("");
+      el.querySelectorAll(".comm-menu-btn").forEach(function(btn){
+        btn.onclick = function(ev){
+          ev.stopPropagation();
+          document.querySelectorAll(".comm-menu").forEach(function(m){ m.remove(); });
+          var cid = btn.dataset.cid;
+          var isMine = btn.dataset.mine === "1";
+          var menu = document.createElement("div");
+          menu.className = "comm-menu";
+          if(isMine){
+            var editBtn = document.createElement("button");
+            editBtn.textContent = "✏️ Modifica";
+            editBtn.onclick = function(){
+              menu.remove();
+              var item = btn.closest(".comm-item");
+              var span = item.querySelector(".comm-text");
+              var current = span.textContent;
+              var next = window.prompt("Modifica il tuo commento:", current);
+              if(next !== null && next.trim()){
+                updateDoc(doc(db, "comments", cid), { text: next.trim() }).catch(function(err){
+                  window.alert("Errore modifica: " + (err && err.code ? err.code : err));
+                });
+              }
+            };
+            var delBtn = document.createElement("button");
+            delBtn.className = "danger";
+            delBtn.textContent = "🗑️ Elimina";
+            delBtn.onclick = function(){
+              menu.remove();
+              if(window.confirm("Eliminare questo commento?")){
+                deleteDoc(doc(db, "comments", cid)).catch(function(err){
+                  window.alert("Errore eliminazione: " + (err && err.code ? err.code : err));
+                });
+              }
+            };
+            menu.appendChild(editBtn);
+            menu.appendChild(delBtn);
+          }
+          var repBtn = document.createElement("button");
+          repBtn.className = "danger";
+          repBtn.textContent = "🚩 Segnala";
+          repBtn.onclick = function(){
+            menu.remove();
+            if(window.confirm("Segnalare questo commento perché inappropriato?")){
+              var item = btn.closest(".comm-item");
+              var txt = item.querySelector(".comm-text").textContent;
+              addDoc(collection(db, "comment_reports"), {
+                commentId: cid, text: txt, code: code, ts: Date.now(), reporterUid: bgDeviceId()
+              }).then(function(){
+                pwaToast("🚩 Commento segnalato, grazie!");
+              }).catch(function(err){
+                window.alert("Errore segnalazione: " + (err && err.code ? err.code : err));
+              });
+            }
+          };
+          menu.appendChild(repBtn);
+          btn.parentNode.appendChild(menu);
+          setTimeout(function(){
+            document.addEventListener("click", function closeMenu(){
+              menu.remove();
+              document.removeEventListener("click", closeMenu);
+            }, { once: true });
+          }, 0);
+        };
+      });
     }
   });
 };
@@ -1697,83 +1833,6 @@ document.addEventListener("DOMContentLoaded", function() {
   setTimeout(pwaInjectFirebase, 800);
 });
 
-// ===== NOTIFICHE PUSH =====
-const VAPID_KEY = "BPQ1PTHnlqIzEw-6LWvVq8jQXo1ChXV_JeZEOQhJymD30LSP2RvFAYXGo4KofidC2FkhXsih7aJN1-Vmcq8dYAE";
-
-async function initNotifBtn(){
-  var btn = document.getElementById("notifBtn");
-  var msg = document.getElementById("notifMsg");
-  if(!btn) return;
-
-  var supported = false;
-  try{ supported = await isSupported(); }catch(e){}
-  if(!supported || !("Notification" in window) || !("serviceWorker" in navigator)){
-    btn.disabled = true;
-    btn.textContent = "🔕 Notifiche non supportate su questo dispositivo";
-    return;
-  }
-
-  function setState(){
-    if(Notification.permission === "granted"){
-      btn.textContent = "🔔 Notifiche attive";
-    } else if(Notification.permission === "denied"){
-      btn.textContent = "🔕 Notifiche bloccate dal telefono";
-      btn.disabled = true;
-    } else {
-      btn.textContent = "🔔 Attiva notifiche";
-    }
-  }
-  setState();
-
-  btn.addEventListener("click", async function(){
-    btn.disabled = true;
-    msg.textContent = "Attivazione in corso...";
-    try{
-      var perm = Notification.permission;
-      if(perm !== "granted"){
-        perm = await Notification.requestPermission();
-      }
-      if(perm !== "granted"){
-        msg.textContent = "Permesso negato. Puoi riattivarlo dalle impostazioni del browser.";
-        btn.disabled = false;
-        setState();
-        return;
-      }
-      var reg = await navigator.serviceWorker.ready;
-      var messaging = getMessaging(app);
-      var token = null;
-      var lastErr = null;
-      for(var i = 0; i < 3 && !token; i++){
-        try{
-          if(i > 0){ msg.textContent = "Attivazione in corso... (tentativo " + (i+1) + ")"; await new Promise(function(r){ setTimeout(r, 2500); }); }
-          token = await getToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
-        }catch(err){
-          lastErr = err;
-        }
-      }
-      if(!token && lastErr) throw lastErr;
-      if(token){
-        await setDoc(doc(db, "tokens", token), { token: token, ts: Date.now() });
-        msg.textContent = "✅ Notifiche attivate! Ti avviseremo sui nuovi codici.";
-      } else {
-        msg.textContent = "⚠️ Non sono riuscito a ottenere il token (nessun errore, ma token vuoto).";
-      }
-    }catch(e){
-      console.error("Errore attivazione notifiche:", e);
-      msg.textContent = "⚠️ Errore: " + (e && e.code ? e.code : (e && e.message ? e.message : "sconosciuto"));
-    }
-    btn.disabled = false;
-    setState();
-  });
-
-  try{
-    var messagingFg = getMessaging(app);
-    onMessage(messagingFg, function(payload){
-      pwaToast("🔔 " + ((payload.notification && payload.notification.title) || "Nuovo codice disponibile!"));
-    });
-  }catch(e){}
-}
-document.addEventListener("DOMContentLoaded", function(){ setTimeout(initNotifBtn, 500); });
 </script>
 
 <script>
@@ -1855,7 +1914,7 @@ window.pwaSubmitReport = function(){
     window.fbReport(code, title, game, desc, uses).then(function(){
       document.getElementById("repModal").hidden = true;
       ["repCode","repTitle","repGame","repDesc","repUses"].forEach(function(id){ document.getElementById(id).value = ""; });
-      pwaToast("📢 Segnalazione inviata, grazie!");
+      pwaToast("➕ Codice inviato, grazie!");
     });
   }
 };
