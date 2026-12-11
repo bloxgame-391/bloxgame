@@ -223,6 +223,16 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 .comm-menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 14px;font-size:13px;font-family:inherit;color:var(--text);cursor:pointer}
 .comm-menu button:hover{background:var(--bg)}
 .comm-menu button.danger{color:var(--accent)}
+.admin-block{margin-bottom:32px}
+.admin-block h3{margin-bottom:10px;font-size:16px}
+.admin-card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.admin-card .ac-row{font-size:13px;color:var(--muted);margin-bottom:3px}
+.admin-card .ac-row b{color:var(--text)}
+.admin-card .ac-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.admin-card .ac-btns button{border:0;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.admin-card .ac-approve{background:#1f9d55;color:#fff}
+.admin-card .ac-reject{background:var(--accent);color:#fff}
+.admin-card .ac-dismiss{background:var(--bg);border:1.5px solid var(--line) !important;color:var(--text)}
 .comm-form{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .comm-form input{flex:1;min-width:0;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;font-family:inherit}
 .comm-form button{background:var(--accent2);color:#fff;border:0;border-radius:999px;padding:9px 16px;font-size:14px;cursor:pointer;font-family:inherit;font-weight:700;white-space:nowrap;flex-shrink:0}
@@ -365,6 +375,37 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 </div>
 <p class="small" style="text-align:center">Tocca un QR code per ingrandirlo.</p>
 </section>
+
+<section id="admin" class="view">
+<div id="adminLogin" style="max-width:360px;margin:40px auto;text-align:center">
+<h2>🔐 Area riservata</h2>
+<p>Accedi con il tuo account Google per gestire le segnalazioni del sito.</p>
+<button type="button" id="adminGoogleBtn" class="btn alt" style="width:100%">Accedi con Google</button>
+<p class="small" id="adminLoginMsg" style="margin-top:10px"></p>
+</div>
+
+<div id="adminPanel" hidden>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+<h2 style="margin:0">🔐 Pannello admin</h2>
+<button type="button" id="adminLogoutBtn" class="btn alt" style="padding:8px 16px;font-size:13px">Esci</button>
+</div>
+
+<div class="admin-block">
+<h3>➕ Codici nuovi da approvare</h3>
+<div id="adminReports"><p class="small">Caricamento...</p></div>
+</div>
+
+<div class="admin-block">
+<h3>🚩 Codici segnalati (rotti/sbagliati)</h3>
+<div id="adminIssues"><p class="small">Caricamento...</p></div>
+</div>
+
+<div class="admin-block">
+<h3>💬 Commenti segnalati</h3>
+<div id="adminCommentReports"><p class="small">Caricamento...</p></div>
+</div>
+</div>
+</section>
 </main>
 
 <div class="modal" id="filterModal" hidden>
@@ -464,7 +505,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 (function(){
-  var views=["home","roblox","quiz","codici","social"];
+  var views=["home","roblox","quiz","codici","social","admin"];
   function show(){
     var h=(location.hash||"").slice(1);
     if(views.indexOf(h)<0)h="home";
@@ -1552,6 +1593,19 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 
   renderCodes();
   window._renderCodes = renderCodes;
+  window.pwaAddApprovedCode = function(codeObj){
+    if(!codeObj || !codeObj.code) return;
+    for(var i=0;i<ALL_CODES.length;i++){
+      if(ALL_CODES[i].code === codeObj.code){ ALL_CODES[i] = codeObj; renderCodes(); return; }
+    }
+    ALL_CODES.push(codeObj);
+    renderCodes();
+  };
+  window.pwaRemoveApprovedCode = function(codeStr){
+    for(var i=0;i<ALL_CODES.length;i++){
+      if(ALL_CODES[i].code === codeStr){ ALL_CODES.splice(i,1); renderCodes(); return; }
+    }
+  };
 })();
 </script>
 
@@ -1778,6 +1832,7 @@ pwaHook();
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
 import { getFirestore, collection, addDoc, getDocs, query, orderBy, onSnapshot, doc, setDoc, getDoc, increment, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCIv95O_wuWM0_c-5OPRluoqHqR82qgdwU",
@@ -1793,6 +1848,180 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 window._db = db;
 window._fbReady = true;
+
+// ===== ADMIN: login Google e pannello segnalazioni =====
+const ADMIN_EMAIL = "bloxgame391@gmail.com";
+const auth = getAuth(app);
+setPersistence(auth, browserSessionPersistence).catch(function(){});
+
+function esc(s){ return (s||"").toString().replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+document.addEventListener("DOMContentLoaded", function(){
+  var loginBox = document.getElementById("adminLogin");
+  var panel = document.getElementById("adminPanel");
+  var loginBtn = document.getElementById("adminGoogleBtn");
+  var logoutBtn = document.getElementById("adminLogoutBtn");
+  var loginMsg = document.getElementById("adminLoginMsg");
+  if(!loginBtn) return;
+
+  loginBtn.addEventListener("click", function(){
+    loginMsg.textContent = "Accesso in corso...";
+    var provider = new GoogleAuthProvider();
+    signInWithPopup(auth, provider).catch(function(err){
+      loginMsg.textContent = "Errore: " + (err && err.code ? err.code : err);
+    });
+  });
+
+  logoutBtn.addEventListener("click", function(){
+    signOut(auth);
+  });
+
+  onAuthStateChanged(auth, function(user){
+    if(user && user.email === ADMIN_EMAIL){
+      loginBox.hidden = true;
+      panel.hidden = false;
+      startAdminListeners();
+    } else if(user){
+      loginMsg.textContent = "⚠️ Questo account (" + user.email + ") non è autorizzato.";
+      signOut(auth);
+      loginBox.hidden = false;
+      panel.hidden = true;
+    } else {
+      loginBox.hidden = false;
+      panel.hidden = true;
+    }
+  });
+});
+
+var _adminListenersStarted = false;
+function startAdminListeners(){
+  if(_adminListenersStarted) return;
+  _adminListenersStarted = true;
+
+  // --- Codici nuovi da approvare ---
+  var repQ = query(collection(db, "reports"), orderBy("ts", "desc"));
+  onSnapshot(repQ, function(snap){
+    var el = document.getElementById("adminReports");
+    if(!snap.size){ el.innerHTML = "<p class='small'>Nessuna segnalazione al momento.</p>"; return; }
+    var html = "";
+    snap.forEach(function(d){
+      var r = d.data();
+      html += "<div class='admin-card'>"
+        + "<div class='ac-row'><b>Codice:</b> " + esc(r.code) + "</div>"
+        + "<div class='ac-row'><b>Nome:</b> " + esc(r.title) + "</div>"
+        + "<div class='ac-row'><b>Gioco:</b> " + esc(r.game) + "</div>"
+        + (r.desc ? "<div class='ac-row'><b>Descrizione:</b> " + esc(r.desc) + "</div>" : "")
+        + (r.uses ? "<div class='ac-row'><b>Usi:</b> " + esc(r.uses) + "</div>" : "")
+        + "<div class='ac-btns'>"
+        + "<button class='ac-approve' data-id='" + d.id + "'>✅ Approva</button>"
+        + "<button class='ac-reject' data-id='" + d.id + "'>✖ Rifiuta</button>"
+        + "</div></div>";
+    });
+    el.innerHTML = html;
+    el.querySelectorAll(".ac-approve").forEach(function(btn){
+      btn.onclick = function(){
+        var docSnap = snap.docs.find(function(d){ return d.id === btn.dataset.id; });
+        if(!docSnap) return;
+        var r = docSnap.data();
+        var codeObj = { code: r.code, title: r.title, world: "🎮 " + (r.game||""), desc: r.desc||"", uses: r.uses||"", type: "world" };
+        setDoc(doc(db, "codes", r.code), codeObj).then(function(){
+          return deleteDoc(doc(db, "reports", btn.dataset.id));
+        }).then(function(){
+          pwaToast("✅ Codice approvato e pubblicato!");
+        }).catch(function(err){ window.alert("Errore: " + (err.code||err)); });
+      };
+    });
+    el.querySelectorAll(".ac-reject").forEach(function(btn){
+      btn.onclick = function(){
+        if(window.confirm("Rifiutare e cancellare questa segnalazione?")){
+          deleteDoc(doc(db, "reports", btn.dataset.id)).catch(function(err){ window.alert("Errore: " + (err.code||err)); });
+        }
+      };
+    });
+  });
+
+  // --- Codici segnalati come rotti/sbagliati ---
+  var issueQ = query(collection(db, "code_issues"), orderBy("ts", "desc"));
+  onSnapshot(issueQ, function(snap){
+    var el = document.getElementById("adminIssues");
+    if(!snap.size){ el.innerHTML = "<p class='small'>Nessuna segnalazione al momento.</p>"; return; }
+    var reasonLabels = { non_funziona: "❌ Non funziona / scaduto", sbagliato: "⚠️ Codice sbagliato", altro: "💬 Altro problema" };
+    var html = "";
+    snap.forEach(function(d){
+      var r = d.data();
+      html += "<div class='admin-card'>"
+        + "<div class='ac-row'><b>Codice:</b> " + esc(r.code) + "</div>"
+        + "<div class='ac-row'><b>Motivo:</b> " + esc(reasonLabels[r.reason] || r.reason) + "</div>"
+        + (r.desc ? "<div class='ac-row'><b>Dettagli:</b> " + esc(r.desc) + "</div>" : "")
+        + "<div class='ac-btns'>"
+        + "<button class='ac-reject' data-code='" + esc(r.code) + "'>🗑️ Elimina codice approvato</button>"
+        + "<button class='ac-dismiss' data-id='" + d.id + "'>✔ Segna come gestita</button>"
+        + "</div></div>";
+    });
+    el.innerHTML = html;
+    el.querySelectorAll(".ac-reject").forEach(function(btn){
+      btn.onclick = function(){
+        if(window.confirm("Eliminare il codice '" + btn.dataset.code + "' dalla collezione dei codici approvati? (funziona solo se era stato aggiunto tramite approvazione, non per i 90 codici originali)")){
+          deleteDoc(doc(db, "codes", btn.dataset.code)).then(function(){
+            if(window.pwaRemoveApprovedCode) window.pwaRemoveApprovedCode(btn.dataset.code);
+            pwaToast("🗑️ Codice rimosso (se era approvato).");
+          }).catch(function(err){ window.alert("Errore: " + (err.code||err)); });
+        }
+      };
+    });
+    el.querySelectorAll(".ac-dismiss").forEach(function(btn){
+      btn.onclick = function(){
+        deleteDoc(doc(db, "code_issues", btn.dataset.id)).catch(function(err){ window.alert("Errore: " + (err.code||err)); });
+      };
+    });
+  });
+
+  // --- Commenti segnalati ---
+  var crQ = query(collection(db, "comment_reports"), orderBy("ts", "desc"));
+  onSnapshot(crQ, function(snap){
+    var el = document.getElementById("adminCommentReports");
+    if(!snap.size){ el.innerHTML = "<p class='small'>Nessuna segnalazione al momento.</p>"; return; }
+    var html = "";
+    snap.forEach(function(d){
+      var r = d.data();
+      html += "<div class='admin-card'>"
+        + "<div class='ac-row'><b>Codice:</b> " + esc(r.code) + "</div>"
+        + "<div class='ac-row'><b>Testo commento:</b> " + esc(r.text) + "</div>"
+        + "<div class='ac-btns'>"
+        + "<button class='ac-reject' data-cid='" + esc(r.commentId) + "' data-rid='" + d.id + "'>🗑️ Elimina commento</button>"
+        + "<button class='ac-dismiss' data-rid='" + d.id + "'>✔ Ignora segnalazione</button>"
+        + "</div></div>";
+    });
+    el.innerHTML = html;
+    el.querySelectorAll(".ac-reject").forEach(function(btn){
+      btn.onclick = function(){
+        if(window.confirm("Eliminare il commento segnalato?")){
+          deleteDoc(doc(db, "comments", btn.dataset.cid)).then(function(){
+            return deleteDoc(doc(db, "comment_reports", btn.dataset.rid));
+          }).then(function(){
+            pwaToast("🗑️ Commento eliminato.");
+          }).catch(function(err){ window.alert("Errore: " + (err.code||err)); });
+        }
+      };
+    });
+    el.querySelectorAll(".ac-dismiss").forEach(function(btn){
+      btn.onclick = function(){
+        deleteDoc(doc(db, "comment_reports", btn.dataset.rid)).catch(function(err){ window.alert("Errore: " + (err.code||err)); });
+      };
+    });
+  });
+}
+
+// --- Unione dei codici approvati nella lista pubblica del sito ---
+onSnapshot(collection(db, "codes"), function(snap){
+  snap.docChanges().forEach(function(change){
+    if(change.type === "added" || change.type === "modified"){
+      if(window.pwaAddApprovedCode) window.pwaAddApprovedCode(change.doc.data());
+    } else if(change.type === "removed"){
+      if(window.pwaRemoveApprovedCode) window.pwaRemoveApprovedCode(change.doc.id);
+    }
+  });
+});
 
 // Espongo le funzioni Firebase globalmente
 window.fbAddComment = async function(code, text) {
