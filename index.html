@@ -380,12 +380,10 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 <section id="admin" class="view">
 <div id="adminLogin" style="max-width:360px;margin:40px auto;text-align:center">
 <h2>🔐 Area riservata</h2>
-<p>Accedi per gestire le segnalazioni del sito.</p>
-<button type="button" id="adminGoogleBtn" class="btn alt" style="width:100%">Accedi con Google</button>
-<p class="small" style="margin:16px 0 10px">oppure con email e password</p>
+<p>Accedi con email e password per gestire le segnalazioni del sito.</p>
 <input type="email" id="adminEmailInput" placeholder="Email" style="width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px;margin-bottom:8px;box-sizing:border-box">
 <input type="password" id="adminPassInput" placeholder="Password" style="width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px;margin-bottom:10px;box-sizing:border-box">
-<button type="button" id="adminEmailBtn" class="btn alt" style="width:100%">Accedi con email</button>
+<button type="button" id="adminEmailBtn" class="btn alt" style="width:100%">Accedi</button>
 <p class="small" id="adminLoginMsg" style="margin-top:10px"></p>
 </div>
 
@@ -396,8 +394,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 </div>
 
 <div class="admin-block">
-<h3>🔑 Imposta/cambia la password di accesso</h3>
-<p class="small">Così potrai entrare anche con email e password, oltre che con Google.</p>
+<h3>🔑 Cambia la password di accesso</h3>
 <input type="password" id="adminSetPass" placeholder="Nuova password (almeno 6 caratteri)" style="width:100%;max-width:320px;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px;margin-bottom:8px;box-sizing:border-box">
 <br>
 <button type="button" id="adminSetPassBtn" class="btn alt" style="padding:9px 16px;font-size:13px">Salva password</button>
@@ -1852,7 +1849,7 @@ pwaHook();
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
 import { getFirestore, collection, addDoc, getDocs, query, orderBy, onSnapshot, doc, setDoc, getDoc, increment, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence, EmailAuthProvider, linkWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence, EmailAuthProvider, updatePassword } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCIv95O_wuWM0_c-5OPRluoqHqR82qgdwU",
@@ -1879,20 +1876,11 @@ function esc(s){ return (s||"").toString().replace(/[&<>"']/g, function(c){ retu
 document.addEventListener("DOMContentLoaded", function(){
   var loginBox = document.getElementById("adminLogin");
   var panel = document.getElementById("adminPanel");
-  var loginBtn = document.getElementById("adminGoogleBtn");
   var logoutBtn = document.getElementById("adminLogoutBtn");
   var loginMsg = document.getElementById("adminLoginMsg");
-  if(!loginBtn) return;
-
-  loginBtn.addEventListener("click", function(){
-    loginMsg.textContent = "Accesso in corso...";
-    var provider = new GoogleAuthProvider();
-    signInWithPopup(auth, provider).catch(function(err){
-      loginMsg.textContent = "Errore: " + (err && err.code ? err.code : err);
-    });
-  });
-
   var emailBtn = document.getElementById("adminEmailBtn");
+  if(!emailBtn) return;
+
   var emailInput = document.getElementById("adminEmailInput");
   var passInput = document.getElementById("adminPassInput");
   emailBtn.addEventListener("click", function(){
@@ -1916,21 +1904,11 @@ document.addEventListener("DOMContentLoaded", function(){
     var pw = setPassInput.value;
     if(!pw || pw.length < 6){ setPassMsg.textContent = "⚠️ La password deve avere almeno 6 caratteri."; return; }
     setPassMsg.textContent = "Salvataggio...";
-    var cred = EmailAuthProvider.credential(ADMIN_EMAIL, pw);
-    linkWithCredential(auth.currentUser, cred).then(function(){
-      setPassMsg.textContent = "✅ Password impostata! Ora puoi accedere anche con email e password.";
+    updatePassword(auth.currentUser, pw).then(function(){
+      setPassMsg.textContent = "✅ Password aggiornata!";
       setPassInput.value = "";
     }).catch(function(err){
-      if(err && err.code === "auth/provider-already-linked" || (err && err.code === "auth/credential-already-in-use")){
-        updatePassword(auth.currentUser, pw).then(function(){
-          setPassMsg.textContent = "✅ Password aggiornata!";
-          setPassInput.value = "";
-        }).catch(function(err2){
-          setPassMsg.textContent = "Errore: " + (err2 && err2.code ? err2.code : err2);
-        });
-      } else {
-        setPassMsg.textContent = "Errore: " + (err && err.code ? err.code : err);
-      }
+      setPassMsg.textContent = "Errore: " + (err && err.code ? err.code : err);
     });
   });
 
