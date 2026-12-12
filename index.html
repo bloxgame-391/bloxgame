@@ -1852,7 +1852,7 @@ pwaHook();
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
 import { getFirestore, collection, addDoc, getDocs, query, orderBy, onSnapshot, doc, setDoc, getDoc, increment, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence, EmailAuthProvider, linkWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence, EmailAuthProvider, linkWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCIv95O_wuWM0_c-5OPRluoqHqR82qgdwU",
@@ -1885,11 +1885,12 @@ document.addEventListener("DOMContentLoaded", function(){
   if(!loginBtn) return;
 
   loginBtn.addEventListener("click", function(){
-    loginMsg.textContent = "Accesso in corso...";
+    loginMsg.textContent = "Reindirizzamento a Google...";
     var provider = new GoogleAuthProvider();
-    signInWithPopup(auth, provider).catch(function(err){
-      loginMsg.textContent = "Errore: " + (err && err.code ? err.code : err);
-    });
+    signInWithRedirect(auth, provider);
+  });
+  getRedirectResult(auth).catch(function(err){
+    if(err) loginMsg.textContent = "Errore: " + (err && err.code ? err.code : err);
   });
 
   var emailBtn = document.getElementById("adminEmailBtn");
