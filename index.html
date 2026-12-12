@@ -520,6 +520,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
+if("scrollRestoration" in history){ history.scrollRestoration = "manual"; }
 (function(){
   var views=["home","roblox","quiz","codici","social","admin"];
   function show(){
@@ -534,6 +535,8 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
   }
   window.addEventListener("hashchange",show);
   show();
+  window.addEventListener("load",function(){ window.scrollTo(0,0); });
+  setTimeout(function(){ window.scrollTo(0,0); },300);
 })();
 </script>
 <script>
