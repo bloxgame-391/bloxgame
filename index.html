@@ -420,6 +420,33 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 <h3>💬 Commenti segnalati</h3>
 <div id="adminCommentReports"><p class="small">Caricamento...</p></div>
 </div>
+
+<div class="admin-block">
+<h3>💡 Feedback e segnalazioni bug ricevute</h3>
+<div id="adminFeedback"><p class="small">Caricamento...</p></div>
+</div>
+</div>
+</section>
+
+<section id="feedback" class="view">
+<div style="max-width:560px;margin:0 auto">
+<h2>💡 Suggerimenti e bug</h2>
+<p>Dicci cosa vorresti cambiare sul sito o se hai trovato un problema. Se approviamo il tuo messaggio, apparirà nella bacheca qui sotto e tutti potranno votarlo!</p>
+
+<div class="admin-card">
+<select id="fbType" style="width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px;margin-bottom:10px">
+<option value="suggerimento">💡 Suggerimento</option>
+<option value="bug">🐞 Bug / problema</option>
+<option value="altro">💬 Altro</option>
+</select>
+<textarea id="fbText" placeholder="Scrivi qui la tua idea o il problema riscontrato..." maxlength="500" style="width:100%;min-height:100px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:14px;box-sizing:border-box;resize:vertical;margin-bottom:10px"></textarea>
+<button type="button" id="fbSendBtn" class="btn alt" style="width:100%">Invia</button>
+<p class="small" id="fbSendMsg" style="margin-top:8px"></p>
+</div>
+
+<h3 style="margin-top:32px">📋 Bacheca pubblica</h3>
+<p class="small">I suggerimenti approvati da chi gestisce il sito. Vota quelli che vorresti vedere realizzati!</p>
+<div id="fbBoard"><p class="small">Caricamento...</p></div>
 </div>
 </section>
 </main>
@@ -522,7 +549,7 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 <script>
 if("scrollRestoration" in history){ history.scrollRestoration = "manual"; }
 (function(){
-  var views=["home","roblox","quiz","codici","social","admin"];
+  var views=["home","roblox","quiz","codici","social","admin","feedback"];
   function show(){
     var h=(location.hash||"").slice(1);
     if(views.indexOf(h)<0)h="home";
@@ -1857,7 +1884,7 @@ pwaHook();
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs, query, orderBy, onSnapshot, doc, setDoc, getDoc, increment, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+import { getFirestore, collection, addDoc, getDocs, query, orderBy, where, onSnapshot, doc, setDoc, getDoc, increment, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence, EmailAuthProvider, updatePassword } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
 
 const firebaseConfig = {
@@ -2083,6 +2110,41 @@ function startAdminListeners(){
       };
     });
   });
+
+  // --- Feedback e segnalazioni bug ---
+  var fbTypeLabels = { suggerimento: "💡 Suggerimento", bug: "🐞 Bug", altro: "💬 Altro" };
+  var fbQ = query(collection(db, "feedback"), orderBy("ts", "desc"));
+  onSnapshot(fbQ, function(snap){
+    var el = document.getElementById("adminFeedback");
+    if(!snap.size){ el.innerHTML = "<p class='small'>Nessun feedback al momento.</p>"; return; }
+    var html = "";
+    snap.forEach(function(d){
+      var r = d.data();
+      html += "<div class='admin-card'>"
+        + "<div class='ac-row'>" + (fbTypeLabels[r.type] || r.type) + " · " + (r.public ? "🌍 Pubblico (👍 " + (r.votes||0) + ")" : "🔒 Non pubblico") + "</div>"
+        + "<div style='font-size:14px;margin:4px 0 10px'>" + esc(r.text) + "</div>"
+        + "<div class='ac-btns'>"
+        + (r.public
+            ? "<button class='ac-reject' data-id='" + d.id + "' data-action='unpublish'>🙈 Rendi privato</button>"
+            : "<button class='ac-approve' data-id='" + d.id + "' data-action='publish'>📢 Rendi pubblico</button>")
+        + "<button class='ac-dismiss' data-id='" + d.id + "' data-action='delete'>🗑️ Elimina</button>"
+        + "</div></div>";
+    });
+    el.innerHTML = html;
+    el.querySelectorAll("[data-action='publish']").forEach(function(btn){
+      btn.onclick = function(){ updateDoc(doc(db, "feedback", btn.dataset.id), { public: true }).catch(function(err){ window.alert("Errore: "+(err.code||err)); }); };
+    });
+    el.querySelectorAll("[data-action='unpublish']").forEach(function(btn){
+      btn.onclick = function(){ updateDoc(doc(db, "feedback", btn.dataset.id), { public: false }).catch(function(err){ window.alert("Errore: "+(err.code||err)); }); };
+    });
+    el.querySelectorAll("[data-action='delete']").forEach(function(btn){
+      btn.onclick = function(){
+        if(window.confirm("Eliminare questo feedback per sempre?")){
+          deleteDoc(doc(db, "feedback", btn.dataset.id)).catch(function(err){ window.alert("Errore: "+(err.code||err)); });
+        }
+      };
+    });
+  });
 }
 
 // --- Unione dei codici approvati nella lista pubblica del sito ---
@@ -2219,6 +2281,73 @@ window.fbReportIssue = async function(code, reason, desc) {
     ts: Date.now(), reporterUid: bgDeviceId()
   });
 };
+
+// ===== FEEDBACK / BUG REPORT =====
+window.fbSubmitFeedback = async function(type, text) {
+  await addDoc(collection(db, "feedback"), {
+    type: type, text: text, ts: Date.now(),
+    public: false, votes: 0, voters: {}
+  });
+};
+
+window.fbVoteFeedback = async function(id, currentlyVoted) {
+  var myId = bgDeviceId();
+  var patch = {};
+  patch["voters." + myId] = currentlyVoted ? false : true;
+  patch.votes = increment(currentlyVoted ? -1 : 1);
+  await updateDoc(doc(db, "feedback", id), patch);
+};
+
+function initFeedbackPage(){
+  var sendBtn = document.getElementById("fbSendBtn");
+  if(!sendBtn || sendBtn.dataset.wired) return;
+  sendBtn.dataset.wired = "1";
+  var typeSel = document.getElementById("fbType");
+  var textArea = document.getElementById("fbText");
+  var msg = document.getElementById("fbSendMsg");
+  sendBtn.addEventListener("click", function(){
+    var txt = textArea.value.trim();
+    if(!txt){ msg.textContent = "⚠️ Scrivi prima un messaggio."; return; }
+    sendBtn.disabled = true;
+    msg.textContent = "Invio in corso...";
+    window.fbSubmitFeedback(typeSel.value, txt).then(function(){
+      textArea.value = "";
+      msg.textContent = "✅ Grazie! Il tuo messaggio è stato inviato, verrà controllato prima di apparire in bacheca.";
+      sendBtn.disabled = false;
+    }).catch(function(err){
+      msg.textContent = "Errore: " + (err && err.code ? err.code : err);
+      sendBtn.disabled = false;
+    });
+  });
+
+  var board = document.getElementById("fbBoard");
+  var typeLabels = { suggerimento: "💡 Suggerimento", bug: "🐞 Bug", altro: "💬 Altro" };
+  var fq = query(collection(db, "feedback"), where("public", "==", true));
+  onSnapshot(fq, function(snap){
+    if(!snap.size){ board.innerHTML = "<p class='small'>Nessun suggerimento pubblico al momento. Sii il primo a scriverne uno!</p>"; return; }
+    var myId = bgDeviceId();
+    var items = [];
+    snap.forEach(function(d){ items.push({ id: d.id, data: d.data() }); });
+    items.sort(function(a,b){ return (b.data.votes||0) - (a.data.votes||0); });
+    board.innerHTML = items.map(function(it){
+      var voted = !!(it.data.voters && it.data.voters[myId]);
+      return "<div class='admin-card'>"
+        + "<div class='ac-row'>" + (typeLabels[it.data.type] || it.data.type) + "</div>"
+        + "<div style='font-size:14px;margin:4px 0 10px'>" + esc(it.data.text) + "</div>"
+        + "<button class='fb-vote' data-id='" + it.id + "' data-voted='" + (voted?"1":"0") + "' style='border:0;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;background:" + (voted?"#1f9d55":"var(--accent2)") + ";color:#fff'>"
+        + "👍 " + (it.data.votes||0) + (voted ? " · Votato" : "")
+        + "</button></div>";
+    }).join("");
+    board.querySelectorAll(".fb-vote").forEach(function(btn){
+      btn.onclick = function(){
+        window.fbVoteFeedback(btn.dataset.id, btn.dataset.voted === "1").catch(function(err){
+          window.alert("Errore: " + (err && err.code ? err.code : err));
+        });
+      };
+    });
+  });
+}
+document.addEventListener("DOMContentLoaded", function(){ setTimeout(initFeedbackPage, 500); });
 
 // Sostituisco le funzioni locali con quelle Firebase quando disponibile
 document.addEventListener("DOMContentLoaded", function() {
