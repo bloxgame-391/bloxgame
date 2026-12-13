@@ -745,7 +745,8 @@ if("scrollRestoration" in history){ history.scrollRestoration = "manual"; }
   }
   function poll(){
     if(document.hidden)return;
-    fetch(SCRIPT_URL,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("Risposta non valida");return r.json();}).then(function(d){
+    var bustUrl = SCRIPT_URL + (SCRIPT_URL.indexOf("?") > -1 ? "&" : "?") + "_=" + Date.now();
+    fetch(bustUrl,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("Risposta non valida");return r.json();}).then(function(d){
       if(d&&typeof d.subscribers==="number"&&Number.isFinite(d.subscribers)){aggiorna(d.subscribers);}
     }).catch(function(){
       var a=document.getElementById("subcount"),b=document.getElementById("subfullcount");
