@@ -2301,11 +2301,24 @@ window.fbSubmitFeedback = async function(type, text) {
   });
 };
 
-window.fbVoteFeedback = async function(id, currentlyVoted) {
+window.fbVoteFeedback = async function(id, currentVote, direction) {
   var myId = bgDeviceId();
   var patch = {};
-  patch["voters." + myId] = currentlyVoted ? false : true;
-  patch.votes = increment(currentlyVoted ? -1 : 1);
+  var delta = 0;
+  if(currentVote === direction){
+    // toglie il voto
+    patch["voters." + myId] = null;
+    delta = direction === "up" ? -1 : 1;
+  } else if(currentVote === null){
+    // primo voto
+    patch["voters." + myId] = direction;
+    delta = direction === "up" ? 1 : -1;
+  } else {
+    // cambia idea (da su a giù o viceversa)
+    patch["voters." + myId] = direction;
+    delta = direction === "up" ? 2 : -2;
+  }
+  patch.votes = increment(delta);
   await updateDoc(doc(db, "feedback", id), patch);
 };
 
@@ -2341,17 +2354,20 @@ function initFeedbackPage(){
     snap.forEach(function(d){ items.push({ id: d.id, data: d.data() }); });
     items.sort(function(a,b){ return (b.data.votes||0) - (a.data.votes||0); });
     board.innerHTML = items.map(function(it){
-      var voted = !!(it.data.voters && it.data.voters[myId]);
+      var myVote = (it.data.voters && it.data.voters[myId]) || null; // "up" | "down" | null
       return "<div class='admin-card'>"
         + "<div class='ac-row'>" + (typeLabels[it.data.type] || it.data.type) + "</div>"
         + "<div style='font-size:14px;margin:4px 0 10px'>" + esc(it.data.text) + "</div>"
-        + "<button class='fb-vote' data-id='" + it.id + "' data-voted='" + (voted?"1":"0") + "' style='border:0;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;background:" + (voted?"#1f9d55":"var(--accent2)") + ";color:#fff'>"
-        + "👍 " + (it.data.votes||0) + (voted ? " · Votato" : "")
-        + "</button></div>";
+        + "<div style='display:flex;align-items:center;gap:10px'>"
+        + "<button class='fb-vote' data-id='" + it.id + "' data-dir='up' data-myvote='" + (myVote||"") + "' style='border:0;border-radius:10px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;background:" + (myVote==="up"?"#1f9d55":"var(--bg)") + ";color:" + (myVote==="up"?"#fff":"var(--text)") + ";border:1.5px solid var(--line)'>👍</button>"
+        + "<span style='font-weight:700;min-width:28px;text-align:center'>" + (it.data.votes||0) + "</span>"
+        + "<button class='fb-vote' data-id='" + it.id + "' data-dir='down' data-myvote='" + (myVote||"") + "' style='border:0;border-radius:10px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;background:" + (myVote==="down"?"var(--accent)":"var(--bg)") + ";color:" + (myVote==="down"?"#fff":"var(--text)") + ";border:1.5px solid var(--line)'>👎</button>"
+        + "</div></div>";
     }).join("");
     board.querySelectorAll(".fb-vote").forEach(function(btn){
       btn.onclick = function(){
-        window.fbVoteFeedback(btn.dataset.id, btn.dataset.voted === "1").catch(function(err){
+        var cur = btn.dataset.myvote || null;
+        window.fbVoteFeedback(btn.dataset.id, cur, btn.dataset.dir).catch(function(err){
           window.alert("Errore: " + (err && err.code ? err.code : err));
         });
       };
