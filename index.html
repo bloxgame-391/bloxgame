@@ -445,7 +445,6 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 </div>
 
 <h3 style="margin-top:32px">📋 Bacheca pubblica</h3>
-<p class="small">I suggerimenti approvati da chi gestisce il sito. Vota quelli che vorresti vedere realizzati!</p>
 <div id="fbBoard"><p class="small">Caricamento...</p></div>
 </div>
 </section>
@@ -1708,7 +1707,16 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").cat
 
 // ===== INSTALL =====
 var _deferredPrompt=null;
-window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();_deferredPrompt=e;document.getElementById("instBar").hidden=false;});
+window.addEventListener("beforeinstallprompt",function(e){
+  e.preventDefault();
+  _deferredPrompt=e;
+  var giaMostrato=false;
+  try{ giaMostrato = sessionStorage.getItem("bg_inst_shown")==="1"; }catch(err){}
+  if(!giaMostrato){
+    document.getElementById("instBar").hidden=false;
+    try{ sessionStorage.setItem("bg_inst_shown","1"); }catch(err){}
+  }
+});
 document.getElementById("instBtn").addEventListener("click",function(){if(_deferredPrompt){_deferredPrompt.prompt();_deferredPrompt.userChoice.then(function(){_deferredPrompt=null;document.getElementById("instBar").hidden=true;});}});
 document.getElementById("instClose").addEventListener("click",function(){document.getElementById("instBar").hidden=true;});
 window.addEventListener("appinstalled",function(){document.getElementById("instBar").hidden=true;pwaToast("🎉 BloxGame installata!");});
@@ -2144,6 +2152,9 @@ function startAdminListeners(){
         }
       };
     });
+  }, function(err){
+    var el = document.getElementById("adminFeedback");
+    if(el) el.innerHTML = "<p class='small'>⚠️ Errore: " + (err && err.code ? err.code : err) + "</p>";
   });
 }
 
@@ -2345,6 +2356,8 @@ function initFeedbackPage(){
         });
       };
     });
+  }, function(err){
+    board.innerHTML = "<p class='small'>⚠️ Errore: " + (err && err.code ? err.code : err) + "</p>";
   });
 }
 document.addEventListener("DOMContentLoaded", function(){ setTimeout(initFeedbackPage, 500); });
