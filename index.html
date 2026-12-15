@@ -1676,6 +1676,21 @@ if("scrollRestoration" in history){ history.scrollRestoration = "manual"; }
   </div>
 </div>
 
+<div class="rep-modal" id="editCodeModal" hidden>
+  <div class="rep-box">
+    <h4>✏️ Modifica codice</h4>
+    <input id="ecCode" placeholder="Codice (es. BLUXXY)">
+    <input id="ecTitle" placeholder="Titolo / ricompensa">
+    <input id="ecGame" placeholder="Gioco (es. Blox Fruits)">
+    <textarea id="ecDesc" placeholder="Descrizione"></textarea>
+    <input id="ecUses" placeholder="Quante volte si può usare">
+    <div class="rep-btns">
+      <button id="ecSaveBtn" style="background:var(--accent2);color:#fff">Salva</button>
+      <button onclick="document.getElementById('editCodeModal').hidden=true" style="background:var(--bg);border:1.5px solid var(--line);color:var(--text)">Annulla</button>
+    </div>
+  </div>
+</div>
+
 <div class="rep-modal" id="issueModal" hidden>
   <div class="rep-box">
     <h4>🚩 Segnala un problema</h4>
@@ -1982,6 +1997,29 @@ document.addEventListener("DOMContentLoaded", function(){
 });
 
 var _adminListenersStarted = false;
+function pwaOpenEditModal(data, onSave){
+  var modal = document.getElementById("editCodeModal");
+  document.getElementById("ecCode").value = data.code || "";
+  document.getElementById("ecTitle").value = data.title || "";
+  document.getElementById("ecGame").value = data.game || "";
+  document.getElementById("ecDesc").value = data.desc || "";
+  document.getElementById("ecUses").value = data.uses || "";
+  modal.hidden = false;
+  var saveBtn = document.getElementById("ecSaveBtn");
+  saveBtn.onclick = function(){
+    var vals = {
+      code: document.getElementById("ecCode").value.trim(),
+      title: document.getElementById("ecTitle").value.trim(),
+      game: document.getElementById("ecGame").value.trim(),
+      desc: document.getElementById("ecDesc").value.trim(),
+      uses: document.getElementById("ecUses").value.trim()
+    };
+    if(!vals.code || !vals.title){ window.alert("Codice e titolo sono obbligatori."); return; }
+    modal.hidden = true;
+    onSave(vals);
+  };
+}
+
 function startAdminListeners(){
   if(_adminListenersStarted) return;
   _adminListenersStarted = true;
@@ -2001,11 +2039,24 @@ function startAdminListeners(){
         + (r.desc ? "<div class='ac-row'><b>Descrizione:</b> " + esc(r.desc) + "</div>" : "")
         + (r.uses ? "<div class='ac-row'><b>Usi:</b> " + esc(r.uses) + "</div>" : "")
         + "<div class='ac-btns'>"
+        + "<button class='ac-edit' data-id='" + d.id + "'>✏️ Modifica</button>"
         + "<button class='ac-approve' data-id='" + d.id + "'>✅ Approva</button>"
         + "<button class='ac-reject' data-id='" + d.id + "'>✖ Rifiuta</button>"
         + "</div></div>";
     });
     el.innerHTML = html;
+    el.querySelectorAll(".ac-edit").forEach(function(btn){
+      btn.onclick = function(){
+        var docSnap = snap.docs.find(function(d){ return d.id === btn.dataset.id; });
+        if(!docSnap) return;
+        var r = docSnap.data();
+        pwaOpenEditModal(r, function(vals){
+          updateDoc(doc(db, "reports", btn.dataset.id), vals).then(function(){
+            pwaToast("✏️ Segnalazione aggiornata!");
+          }).catch(function(err){ window.alert("Errore: " + (err.code||err)); });
+        });
+      };
+    });
     el.querySelectorAll(".ac-approve").forEach(function(btn){
       btn.onclick = function(){
         var docSnap = snap.docs.find(function(d){ return d.id === btn.dataset.id; });
@@ -2052,19 +2103,26 @@ function startAdminListeners(){
       btn.onclick = function(){
         var codeStr = btn.dataset.code;
         var current = (window.pwaGetCodeByCode && window.pwaGetCodeByCode(codeStr)) || { code: codeStr, title:"", world:"🎮 ", desc:"", uses:"", type:"world" };
-        var newTitle = window.prompt("Titolo / ricompensa:", current.title || "");
-        if(newTitle === null) return;
-        var newGame = window.prompt("Gioco (senza emoji):", (current.world||"").replace(/^[^\w]+\s*/,""));
-        if(newGame === null) return;
-        var newDesc = window.prompt("Descrizione:", current.desc || "");
-        if(newDesc === null) return;
-        var newUses = window.prompt("Quante volte si può usare:", current.uses || "");
-        if(newUses === null) return;
-        var updated = { code: codeStr, title: newTitle.trim(), world: "🎮 " + newGame.trim(), desc: newDesc.trim(), uses: newUses.trim(), type: current.type || "world" };
-        setDoc(doc(db, "codes", codeStr), updated).then(function(){
-          if(window.pwaAddApprovedCode) window.pwaAddApprovedCode(updated);
-          pwaToast("✏️ Codice aggiornato!");
-        }).catch(function(err){ window.alert("Errore: " + (err.code||err)); });
+        var formData = {
+          code: current.code || codeStr,
+          title: current.title || "",
+          game: (current.world||"").replace(/^[^\w]+\s*/,""),
+          desc: current.desc || "",
+          uses: current.uses || ""
+        };
+        pwaOpenEditModal(formData, function(vals){
+          var newCode = vals.code;
+          var updated = { code: newCode, title: vals.title, world: "🎮 " + vals.game, desc: vals.desc, uses: vals.uses, type: current.type || "world" };
+          setDoc(doc(db, "codes", newCode), updated).then(function(){
+            if(newCode !== codeStr){
+              if(window.pwaRemoveApprovedCode) window.pwaRemoveApprovedCode(codeStr);
+              return deleteDoc(doc(db, "codes", codeStr)).catch(function(){ /* va bene anche se non esisteva */ });
+            }
+          }).then(function(){
+            if(window.pwaAddApprovedCode) window.pwaAddApprovedCode(updated);
+            pwaToast("✏️ Codice aggiornato!");
+          }).catch(function(err){ window.alert("Errore: " + (err.code||err)); });
+        });
       };
     });
     el.querySelectorAll(".ac-reject").forEach(function(btn){
