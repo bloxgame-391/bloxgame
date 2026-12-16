@@ -1923,7 +1923,7 @@ pwaHook();
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs, query, orderBy, where, onSnapshot, doc, setDoc, getDoc, increment, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+import { getFirestore, collection, addDoc, getDocs, query, orderBy, where, limit, onSnapshot, doc, setDoc, getDoc, increment, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserSessionPersistence, EmailAuthProvider, updatePassword } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
 
 const firebaseConfig = {
@@ -2257,23 +2257,34 @@ window.fbAddComment = async function(code, text) {
 };
 
 window.fbListenComments = function(code, el) {
-  const q = query(collection(db, "comments"), orderBy("ts", "asc"));
-  return onSnapshot(q, (snap) => {
-    const items = [];
-    snap.forEach(d => {
-      const data = d.data();
-      if(data.code === code) items.push({ id: d.id, text: data.text, ts: data.ts, uid: data.uid });
-    });
+  const PAGE = 5;      // quanti commenti mostrare subito
+  const MAX = 50;      // massimo totale letto da Firestore per questo codice
+  let lastItems = [];
+  let shown = PAGE;
+
+  function renderList(){
+    const items = lastItems;
     if(!items.length){
       el.innerHTML = "<p style='color:var(--muted);font-size:13px;margin:0'>Nessun commento ancora.</p>";
-    } else {
-      const myId = bgDeviceId();
-      el.innerHTML = items.map(c => {
-        const d = new Date(c.ts).toLocaleDateString("it-IT");
-        return "<div class='comm-item'><div class='comm-item-body'><div class='comm-meta'>"+d+"</div><span class='comm-text'>"+c.text+"</span></div>"
-          + "<div class='comm-menu-wrap'><button type='button' class='comm-menu-btn' data-cid='"+c.id+"' data-mine='"+(c.uid===myId?"1":"0")+"'>⋮</button></div></div>";
-      }).join("");
-      el.querySelectorAll(".comm-menu-btn").forEach(function(btn){
+      return;
+    }
+    const myId = bgDeviceId();
+    const visible = items.slice(Math.max(0, items.length - shown));
+    const remaining = items.length - visible.length;
+    let html = visible.map(c => {
+      const d = new Date(c.ts).toLocaleDateString("it-IT");
+      return "<div class='comm-item'><div class='comm-item-body'><div class='comm-meta'>"+d+"</div><span class='comm-text'>"+c.text+"</span></div>"
+        + "<div class='comm-menu-wrap'><button type='button' class='comm-menu-btn' data-cid='"+c.id+"' data-mine='"+(c.uid===myId?"1":"0")+"'>⋮</button></div></div>";
+    }).join("");
+    if(remaining > 0){
+      html = "<button type='button' class='comm-load-more' style='background:none;border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;color:var(--text);margin-bottom:8px'>Mostra altri "+remaining+" commenti</button>" + html;
+    }
+    el.innerHTML = html;
+    var moreBtn = el.querySelector(".comm-load-more");
+    if(moreBtn){
+      moreBtn.onclick = function(){ shown = items.length; renderList(); };
+    }
+    el.querySelectorAll(".comm-menu-btn").forEach(function(btn){
         btn.onclick = function(ev){
           ev.stopPropagation();
           document.querySelectorAll(".comm-menu").forEach(function(m){ m.remove(); });
@@ -2337,8 +2348,17 @@ window.fbListenComments = function(code, el) {
           }, 0);
         };
       });
-    }
     pwaAutoTranslate(el);
+  }
+
+  const q = query(collection(db, "comments"), where("code", "==", code), orderBy("ts", "asc"), limit(MAX));
+  return onSnapshot(q, (snap) => {
+    lastItems = [];
+    snap.forEach(d => {
+      const data = d.data();
+      lastItems.push({ id: d.id, text: data.text, ts: data.ts, uid: data.uid });
+    });
+    renderList();
   }, function(err){
     console.error("fbListenComments error:", err);
     el.innerHTML = "<p style='color:var(--muted);font-size:13px;margin:0'>⚠️ Errore nel caricare i commenti (" + (err && err.code ? err.code : err) + ")</p>";
