@@ -1476,7 +1476,7 @@ if("scrollRestoration" in history){ history.scrollRestoration = "manual"; }
     var pool = hasActiveCriteria ? ALL_CODES : getDailyCodes();
 
     var filtered = pool.filter(function(item){
-      var matchWorld = !activeWorld || item.world.toLowerCase().replace(/^[^\w]+\s*/,"") === activeWorld;
+      var matchWorld = !activeWorld || (item.world||"").toLowerCase().replace(/^[^\w]+\s*/,"") === activeWorld;
       var matchType = !activeType || item.type === activeType;
       var matchQuery = true;
       if(searchQuery){
@@ -1639,6 +1639,22 @@ if("scrollRestoration" in history){ history.scrollRestoration = "manual"; }
 
   renderCodes();
   window._renderCodes = renderCodes;
+
+  // Rimedio: ogni volta che la lista viene ricostruita (es. aggiornamenti
+  // in tempo reale da Firestore sulla collezione "codes"), reinserisco
+  // subito dopo preferiti / commenti / segnala, che altrimenti verrebbero
+  // cancellati insieme al resto della card.
+  if(window.MutationObserver && promoList){
+    var _reinjTimer = null;
+    var _mo = new MutationObserver(function(){
+      clearTimeout(_reinjTimer);
+      _reinjTimer = setTimeout(function(){
+        if(typeof pwaInject === "function") pwaInject();
+        if(typeof pwaInjectFirebase === "function" && window.fbListenComments) pwaInjectFirebase();
+      }, 120);
+    });
+    _mo.observe(promoList, {childList:true});
+  }
   window.pwaGetCodeByCode = function(codeStr){
     for(var i=0;i<ALL_CODES.length;i++){
       if(ALL_CODES[i].code === codeStr) return ALL_CODES[i];
@@ -2225,6 +2241,8 @@ onSnapshot(collection(db, "codes"), function(snap){
       if(window.pwaRemoveApprovedCode) window.pwaRemoveApprovedCode(change.doc.id);
     }
   });
+}, function(err){
+  console.error("codes onSnapshot error:", err);
 });
 
 // Espongo le funzioni Firebase globalmente
@@ -2321,6 +2339,9 @@ window.fbListenComments = function(code, el) {
       });
     }
     pwaAutoTranslate(el);
+  }, function(err){
+    console.error("fbListenComments error:", err);
+    el.innerHTML = "<p style='color:var(--muted);font-size:13px;margin:0'>⚠️ Errore nel caricare i commenti (" + (err && err.code ? err.code : err) + ")</p>";
   });
 };
 
