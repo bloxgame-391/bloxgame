@@ -19,6 +19,14 @@
 <link rel="icon" type="image/png" href="https://images.rbxcdn.com/3b6770200424d55776d6540b616a1329.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- OneSignal: notifiche push. Sostituisci ONESIGNAL_APP_ID con il tuo App ID (dashboard OneSignal > Settings > Keys & IDs). -->
+<script defer src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(function(OneSignal){
+    OneSignal.init({ appId: "becc0a56-27a8-4029-aa08-1d5b9e7956b9" });
+  });
+</script>
 <title>BloxGame – Video su Roblox </title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap');
@@ -2080,6 +2088,7 @@ function startAdminListeners(){
         var r = docSnap.data();
         var codeObj = { code: r.code, title: r.title, world: "🎮 " + (r.game||""), desc: r.desc||"", uses: r.uses||"", type: "world" };
         setDoc(doc(db, "codes", r.code), codeObj).then(function(){
+          pwaSendNotify("🎁 Nuovo codice disponibile!", r.code + (r.game ? " — " + r.game : ""), "https://bloxgame.duckdns.org/#codici");
           return deleteDoc(doc(db, "reports", btn.dataset.id));
         }).then(function(){
           pwaToast("✅ Codice approvato e pubblicato!");
@@ -2393,11 +2402,27 @@ window.fbReportIssue = async function(code, reason, desc) {
 };
 
 // ===== FEEDBACK / BUG REPORT =====
+// Notifiche push: manda la richiesta all'Apps Script, che tiene al sicuro
+// la chiave OneSignal e inoltra la notifica a tutti gli iscritti.
+// SOSTITUISCI SCRIPT_URL con l'URL del tuo Web App Apps Script (lo stesso usato per doGet)
+// e NOTIFY_SECRET con la stessa parola segreta che metti in PropertiesService come "NOTIFY_SECRET".
+function pwaSendNotify(title, message, url){
+  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz2e6vT1nNzo7TDJ0JBGDBGcZxlvhAvfCUx_HBYHg9-DCyx3zr7ssTGlFgzWHb4CwUgMQ/exec";
+  var NOTIFY_SECRET = "bloxgame-notifiche";
+  try{
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({ secret: NOTIFY_SECRET, title: title, message: message, url: url || "https://bloxgame.duckdns.org/" })
+    }).catch(function(err){ console.error("pwaSendNotify error:", err); });
+  }catch(err){ console.error("pwaSendNotify error:", err); }
+}
+
 window.fbSubmitFeedback = async function(type, text) {
   await addDoc(collection(db, "feedback"), {
     type: type, text: text, ts: Date.now(),
     public: false, votes: 0, voters: {}
   });
+  pwaSendNotify("💡 Nuovo feedback su BloxGame", "Qualcuno ha inviato un feedback o una segnalazione bug.", "https://bloxgame.duckdns.org/#admin");
 };
 
 window.fbVoteFeedback = async function(id, currentVote, direction) {
