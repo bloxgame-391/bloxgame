@@ -26,6 +26,46 @@
   OneSignalDeferred.push(function(OneSignal){
     OneSignal.init({ appId: "becc0a56-27a8-4029-aa08-1d5b9e7956b9" });
   });
+
+  // Pagina Impostazioni: pulsante attiva/disattiva notifiche push.
+  OneSignalDeferred.push(function(OneSignal){
+    var statusEl = document.getElementById("settingsNotifStatus");
+    var toggleBtn = document.getElementById("settingsNotifToggle");
+    if(!statusEl || !toggleBtn) return;
+
+    if(!("Notification" in window)){
+      statusEl.textContent = "Il tuo browser non supporta le notifiche push.";
+      toggleBtn.style.display = "none";
+      return;
+    }
+
+    function refreshNotifUI(){
+      var optedIn = OneSignal.User.PushSubscription.optedIn;
+      if(optedIn){
+        statusEl.textContent = "🔔 Notifiche attive su questo dispositivo.";
+        toggleBtn.textContent = "Disattiva notifiche";
+      } else {
+        statusEl.textContent = "🔕 Notifiche disattivate su questo dispositivo.";
+        toggleBtn.textContent = "Attiva notifiche";
+      }
+    }
+
+    OneSignal.User.PushSubscription.addEventListener("change", refreshNotifUI);
+    refreshNotifUI();
+
+    toggleBtn.addEventListener("click", function(){
+      toggleBtn.disabled = true;
+      var action = OneSignal.User.PushSubscription.optedIn
+        ? OneSignal.User.PushSubscription.optOut()
+        : OneSignal.User.PushSubscription.optIn();
+      Promise.resolve(action).catch(function(err){
+        console.error("Errore attivazione/disattivazione notifiche:", err);
+      }).then(function(){
+        toggleBtn.disabled = false;
+        refreshNotifUI();
+      });
+    });
+  });
 </script>
 <title>BloxGame – Video su Roblox </title>
 <style>
@@ -266,10 +306,28 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 .inst-bar b{display:block;font-size:15px;margin-bottom:3px}
 .inst-bar .ibtn{background:var(--accent2);color:#fff;border:0;border-radius:999px;padding:9px 18px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
 .inst-bar .iclose{background:none;border:0;color:var(--muted);font-size:24px;cursor:pointer;padding:0 4px;line-height:1}
+/* Nascondiamo tutta l'interfaccia di Google Translate: usiamo solo il
+   motore di traduzione, il menu lo gestiamo noi in #settingsLang */
+.goog-te-banner-frame.skiptranslate{display:none!important}
+body{top:0px!important}
+#google_translate_element{display:none!important}
+.goog-text-highlight{background:none!important;box-shadow:none!important}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"BloxGame","description":"Video, avventure, curiosità e quiz sul mondo di Roblox.","inLanguage":"it-IT"}</script>
 </head>
 <body>
+<div id="google_translate_element"></div>
+<script>
+function googleTranslateElementInit(){
+  new google.translate.TranslateElement({
+    pageLanguage: "it",
+    includedLanguages: "af,sq,am,ar,hy,az,eu,be,bn,bs,bg,ca,ceb,zh-CN,zh-TW,co,hr,cs,da,eo,et,fil,fi,fr,fy,gl,ka,de,el,gu,ht,ha,haw,he,hi,hmn,hu,is,ig,id,ga,it,ja,jv,kn,kk,km,rw,ko,ku,ky,lo,la,lv,lt,lb,mk,mg,ms,ml,mt,mi,mr,mn,my,ne,no,ny,or,ps,fa,pl,pt,pa,ro,ru,sm,gd,sr,st,sn,sd,si,sk,sl,so,es,su,sw,sv,tg,ta,tt,te,th,tr,tk,uk,ur,ug,uz,vi,cy,xh,yi,yo,zu,en",
+    layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+    autoDisplay: false
+  }, "google_translate_element");
+}
+</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 <a class="skip-link" href="#main-content">Salta al contenuto</a>
 <div class="cubes" aria-hidden="true"><i style="top:8%;left:6%"></i><i style="top:20%;left:85%"></i><i style="top:55%;left:12%"></i><i style="top:70%;left:78%"></i><i style="top:35%;left:45%"></i><i style="top:85%;left:30%"></i></div>
 <nav aria-label="Navigazione principale">
@@ -372,6 +430,132 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
     <span class="small" style="display:block">I codici globali (Roblox Hub) si inseriscono sul sito ufficiale Roblox Redeem; quelli dei singoli mondi direttamente nel menu Codici del gioco.</span>
   </div>
   <a class="btn sm" href="https://www.roblox.com/redeem" target="_blank" rel="noopener noreferrer">🔗 Vai su Roblox Redeem</a>
+</div>
+</section>
+
+<section id="settings" class="view">
+<h2>⚙️ Impostazioni</h2>
+
+<div class="box">
+<h3>🌍 Lingua del sito</h3>
+<p class="small">Cambia la lingua di tutto il sito (menu, testi, commenti). Puoi cambiarla quando vuoi, da qui.</p>
+<select id="settingsLang" style="padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;max-width:100%">
+<option value="it">Italiano</option>
+<option value="en">English</option>
+<option value="es">Español</option>
+<option value="fr">Français</option>
+<option value="de">Deutsch</option>
+<option value="pt">Português</option>
+<option value="af">Afrikaans</option>
+<option value="sq">Shqip (Albanese)</option>
+<option value="am">አማርኛ (Amarico)</option>
+<option value="ar">العربية (Arabo)</option>
+<option value="hy">Հայերեն (Armeno)</option>
+<option value="az">Azərbaycan (Azero)</option>
+<option value="eu">Euskara (Basco)</option>
+<option value="be">Беларуская (Bielorusso)</option>
+<option value="bn">বাংলা (Bengalese)</option>
+<option value="bs">Bosanski (Bosniaco)</option>
+<option value="bg">Български (Bulgaro)</option>
+<option value="ca">Català (Catalano)</option>
+<option value="ceb">Cebuano</option>
+<option value="zh-CN">中文 (Cinese semplificato)</option>
+<option value="zh-TW">中文 (Cinese tradizionale)</option>
+<option value="co">Corsu (Corso)</option>
+<option value="hr">Hrvatski (Croato)</option>
+<option value="cs">Čeština (Ceco)</option>
+<option value="da">Dansk (Danese)</option>
+<option value="eo">Esperanto</option>
+<option value="et">Eesti (Estone)</option>
+<option value="fil">Filipino</option>
+<option value="fi">Suomi (Finlandese)</option>
+<option value="fy">Frysk (Frisone)</option>
+<option value="gl">Galego (Galiziano)</option>
+<option value="ka">ქართული (Georgiano)</option>
+<option value="el">Ελληνικά (Greco)</option>
+<option value="gu">ગુજરાતી (Gujarati)</option>
+<option value="ht">Kreyòl Ayisyen (Haitiano)</option>
+<option value="ha">Hausa</option>
+<option value="haw">ʻŌlelo Hawaiʻi (Hawaiano)</option>
+<option value="he">עברית (Ebraico)</option>
+<option value="hi">हिन्दी (Hindi)</option>
+<option value="hmn">Hmong</option>
+<option value="hu">Magyar (Ungherese)</option>
+<option value="is">Íslenska (Islandese)</option>
+<option value="ig">Igbo</option>
+<option value="id">Bahasa Indonesia</option>
+<option value="ga">Gaeilge (Irlandese)</option>
+<option value="ja">日本語 (Giapponese)</option>
+<option value="jv">Basa Jawa (Giavanese)</option>
+<option value="kn">ಕನ್ನಡ (Kannada)</option>
+<option value="kk">Қазақ (Kazako)</option>
+<option value="km">ខ្មែរ (Khmer)</option>
+<option value="rw">Kinyarwanda</option>
+<option value="ko">한국어 (Coreano)</option>
+<option value="ku">Kurdî (Curdo)</option>
+<option value="ky">Кыргызча (Kirghiso)</option>
+<option value="lo">ລາວ (Lao)</option>
+<option value="la">Latina</option>
+<option value="lv">Latviešu (Lettone)</option>
+<option value="lt">Lietuvių (Lituano)</option>
+<option value="lb">Lëtzebuergesch (Lussemburghese)</option>
+<option value="mk">Македонски (Macedone)</option>
+<option value="mg">Malagasy</option>
+<option value="ms">Bahasa Melayu (Malese)</option>
+<option value="ml">മലയാളം (Malayalam)</option>
+<option value="mt">Malti (Maltese)</option>
+<option value="mi">Māori</option>
+<option value="mr">मराठी (Marathi)</option>
+<option value="mn">Монгол (Mongolo)</option>
+<option value="my">မြန်မာ (Birmano)</option>
+<option value="ne">नेपाली (Nepalese)</option>
+<option value="no">Norsk (Norvegese)</option>
+<option value="ny">Chichewa</option>
+<option value="or">ଓଡ଼ିଆ (Odia)</option>
+<option value="ps">پښتو (Pashtu)</option>
+<option value="fa">فارسی (Persiano)</option>
+<option value="pl">Polski (Polacco)</option>
+<option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+<option value="ro">Română (Rumeno)</option>
+<option value="ru">Русский (Russo)</option>
+<option value="sm">Gagana Samoa</option>
+<option value="gd">Gàidhlig (Gaelico scozzese)</option>
+<option value="sr">Српски (Serbo)</option>
+<option value="st">Sesotho</option>
+<option value="sn">Shona</option>
+<option value="sd">سنڌي (Sindhi)</option>
+<option value="si">සිංහල (Singalese)</option>
+<option value="sk">Slovenčina (Slovacco)</option>
+<option value="sl">Slovenščina (Sloveno)</option>
+<option value="so">Soomaali (Somalo)</option>
+<option value="su">Basa Sunda (Sundanese)</option>
+<option value="sw">Kiswahili (Swahili)</option>
+<option value="sv">Svenska (Svedese)</option>
+<option value="tg">Тоҷикӣ (Tagico)</option>
+<option value="ta">தமிழ் (Tamil)</option>
+<option value="tt">Татар (Tataro)</option>
+<option value="te">తెలుగు (Telugu)</option>
+<option value="th">ไทย (Thailandese)</option>
+<option value="tr">Türkçe (Turco)</option>
+<option value="tk">Türkmen (Turkmeno)</option>
+<option value="uk">Українська (Ucraino)</option>
+<option value="ur">اردو (Urdu)</option>
+<option value="ug">ئۇيغۇرچە (Uiguro)</option>
+<option value="uz">Oʻzbek (Uzbeco)</option>
+<option value="vi">Tiếng Việt (Vietnamita)</option>
+<option value="cy">Cymraeg (Gallese)</option>
+<option value="xh">isiXhosa</option>
+<option value="yi">ייִדיש (Yiddish)</option>
+<option value="yo">Yorùbá</option>
+<option value="zu">isiZulu</option>
+</select>
+<p class="small" style="margin-top:6px;opacity:.75">La traduzione è automatica (Google Translate): copre le lingue più parlate al mondo, non può coprire letteralmente ogni lingua o dialetto esistente.</p>
+</div>
+
+<div class="box">
+<h3>🔔 Notifiche push</h3>
+<p class="small" id="settingsNotifStatus">Verifica dello stato in corso...</p>
+<button type="button" class="btn" id="settingsNotifToggle">Attiva notifiche</button>
 </div>
 </section>
 
@@ -556,9 +740,10 @@ a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
 <script>
 if("scrollRestoration" in history){ history.scrollRestoration = "manual"; }
 (function(){
-  var views=["home","roblox","quiz","codici","social","admin","feedback"];
+  var views=["home","roblox","quiz","codici","social","admin","feedback","settings"];
   function show(){
     var h=(location.hash||"").slice(1);
+    if(h==="setting")h="settings"; // alias comodo per chi scrive l'URL a mano
     if(views.indexOf(h)<0)h="home";
     views.forEach(function(v){
       var el=document.getElementById(v);
@@ -1766,10 +1951,34 @@ function pwaToast(msg,ms){var t=document.getElementById("pwaToast");t.textConten
 // ===== STORAGE =====
 function bgGet(k){try{return JSON.parse(localStorage.getItem(k)||"{}");}catch(e){return {};}}
 function bgSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+// Lingua preferita per la traduzione automatica dei commenti (impostazioni utente)
+function bgGetLang(){ var s=bgGet("bg_settings"); return s.lang || "it"; }
+function bgSetLang(l){ var s=bgGet("bg_settings"); s.lang=l; bgSet("bg_settings", s); }
+function bgSetSiteLanguage(lang){
+  bgSetLang(lang);
+  if(lang === "it"){
+    document.cookie = "googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+  } else {
+    document.cookie = "googtrans=/it/" + lang + "; path=/";
+  }
+  location.reload();
+}
+document.addEventListener("DOMContentLoaded", function(){
+  var sel = document.getElementById("settingsLang");
+  if(sel){
+    sel.value = bgGetLang();
+    sel.addEventListener("change", function(){
+      bgSetSiteLanguage(sel.value);
+    });
+  }
+});
+
 var _txCache = {};
 function pwaTranslateOne(text){
   if(_txCache[text]) return Promise.resolve(_txCache[text]);
-  return fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=it&dt=t&q=" + encodeURIComponent(text))
+  var targetLang = bgGetLang();
+  return fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + encodeURIComponent(targetLang) + "&dt=t&q=" + encodeURIComponent(text))
     .then(function(res){ return res.json(); })
     .then(function(data){
       var translated = (data[0]||[]).map(function(seg){ return seg[0]; }).join("");
@@ -1782,13 +1991,17 @@ function pwaTranslateOne(text){
 }
 function pwaAutoTranslate(container){
   if(!container) return;
+  // Se è attiva la traduzione dell'intero sito (lingua diversa dall'italiano),
+  // ci pensa già Google Translate a tradurre anche i commenti: evitiamo di
+  // tradurli due volte.
+  if(bgGetLang() !== "it") return;
   var els = container.querySelectorAll(".comm-text:not([data-tx])");
   els.forEach(function(el){
     el.setAttribute("data-tx","1");
     var original = el.textContent;
     if(!original || !original.trim()) return;
     pwaTranslateOne(original).then(function(r){
-      if(r.srcLang && r.srcLang !== "it" && r.translated && r.translated.trim() && r.translated.trim() !== original.trim()){
+      if(r.srcLang && r.srcLang !== bgGetLang() && r.translated && r.translated.trim() && r.translated.trim() !== original.trim()){
         el.textContent = r.translated;
         var link = document.createElement("span");
         link.className = "comm-orig-toggle";
