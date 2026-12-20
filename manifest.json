@@ -40,6 +40,12 @@
       "short_name": "Feedback",
       "description": "Manda un suggerimento o segnala un bug",
       "url": "https://bloxgame.duckdns.org/#feedback"
+    },
+    {
+      "name": "Impostazioni",
+      "short_name": "Impostazioni",
+      "description": "Lingua del sito e notifiche",
+      "url": "https://bloxgame.duckdns.org/#settings"
     }
   ]
 }
