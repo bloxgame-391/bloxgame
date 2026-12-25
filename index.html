@@ -355,9 +355,6 @@ function googleTranslateElementInit(){
 <a class="btn alt" href="#roblox">📚 Storia di Roblox</a>
 <a class="btn" href="#quiz" style="background:#178a44">🧠 Gioca al Mini-Quiz</a>
 <a class="btn alt" href="#codici">🎁 Promo Codes</a>
-<a class="btn alt" href="#social">📱 Social</a>
-<a class="btn alt" href="#feedback">💬 Feedback</a>
-<a class="btn alt" href="#settings">⚙️ Impostazioni</a>
 </div>
 </header>
 
@@ -572,6 +569,20 @@ function googleTranslateElementInit(){
 <p class="small" style="text-align:center">Tocca un QR code per ingrandirlo.</p>
 </section>
 
+<section id="links" class="view">
+<h2>🔗 Tutte le pagine del sito</h2>
+<p class="small">Elenco di tutti i link funzionanti di BloxGame.</p>
+<div style="display:flex;flex-direction:column;gap:10px;margin-top:14px">
+<a class="btn" href="#home">🏠 Home</a>
+<a class="btn" href="#roblox">📖 Storia di Roblox</a>
+<a class="btn" href="#quiz">🧠 Mini-Quiz</a>
+<a class="btn" href="#codici">🎁 Promo Codes</a>
+<a class="btn" href="#social">📱 Social</a>
+<a class="btn" href="#feedback">💬 Feedback</a>
+<a class="btn" href="#settings">⚙️ Impostazioni</a>
+</div>
+</section>
+
 <section id="admin" class="view">
 <div id="adminLogin" style="max-width:360px;margin:40px auto;text-align:center">
 <h2>🔐 Area riservata</h2>
@@ -743,7 +754,7 @@ function googleTranslateElementInit(){
 <script>
 if("scrollRestoration" in history){ history.scrollRestoration = "manual"; }
 (function(){
-  var views=["home","roblox","quiz","codici","social","admin","feedback","settings"];
+  var views=["home","roblox","quiz","codici","social","admin","feedback","settings","links"];
   function show(){
     var h=(location.hash||"").slice(1);
     if(h==="setting")h="settings"; // alias comodo per chi scrive l'URL a mano
