@@ -22,6 +22,11 @@
 <!-- OneSignal: notifiche push. Sostituisci ONESIGNAL_APP_ID con il tuo App ID (dashboard OneSignal > Settings > Keys & IDs). -->
 <script defer src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"></script>
 <script>
+  // ATTENZIONE: non cambiare questo appId e non spostare/rinominare
+  // OneSignalSDKWorker.js. Finché restano questi, aggiornare il resto del
+  // sito (HTML, testi, bottoni ecc.) NON fa perdere le notifiche già
+  // attivate dalle persone: il permesso è legato al dominio, non alla
+  // versione della pagina.
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(function(OneSignal){
     OneSignal.init({ appId: "becc0a56-27a8-4029-aa08-1d5b9e7956b9" });
@@ -758,6 +763,7 @@ if("scrollRestoration" in history){ history.scrollRestoration = "manual"; }
   function show(){
     var h=(location.hash||"").slice(1);
     if(h==="setting")h="settings"; // alias comodo per chi scrive l'URL a mano
+    if(h==="#")h="links"; // bloxgame.duckdns.org/## -> elenco di tutti i link
     if(views.indexOf(h)<0)h="home";
     views.forEach(function(v){
       var el=document.getElementById(v);
